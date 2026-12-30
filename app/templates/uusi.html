@@ -1,0 +1,130 @@
+{% extends "pohja.html" %}
+{% block otsikko %}Uusi tosite{% endblock %}
+{% macro virhe(nimi) %}{% if lomake.virheet[nimi] %}<p class="kentta__virhe" id="virhe-{{ nimi }}">{{ lomake.virheet[nimi] }}</p>{% endif %}{% endmacro %}
+{% macro invalid(nimi) %}{% if lomake.virheet[nimi] %}aria-invalid="true" aria-describedby="virhe-{{ nimi }}"{% endif %}{% endmacro %}
+{% set a = lomake.arvot %}
+{% block sisalto %}
+<h1 class="sivuotsikko">Uusi tosite</h1>
+
+{% if lomake.virheet %}
+<p class="ilmoitus ilmoitus--virhe" role="alert">Tositetta ei tallennettu. Korjaa merkityt kohdat.</p>
+{% elif lomake.kaksoiskappaleet or lomake.huomautukset %}
+<div class="ilmoitus ilmoitus--varoitus" role="alert">
+  {% if lomake.kaksoiskappaleet %}
+  <p>Tämä voi olla kaksoiskappale. Samalla vastapuolella, päivällä ja summalla on jo
+    {% for t in lomake.kaksoiskappaleet %}<a href="/tositteet/{{ t.id }}">tosite {{ t.numero }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+  {% endif %}
+  {% for h in lomake.huomautukset %}<p>{{ h }}</p>{% endfor %}
+  <p>Jos tiedot ovat oikein, valitse alta ”Tallenna silti”.</p>
+</div>
+{% endif %}
+{% if a.korvaa %}
+<p class="linkkirivi">Korvaa mitätöidyn tositteen{% if korvattava %} <a href="/tositteet/{{ korvattava.id }}">{{ korvattava.numero }}</a>{% endif %}. Tositteet linkitetään toisiinsa.</p>
+{% endif %}
+{{ virhe("korvaa") }}
+
+<form id="tositelomake" class="lomake" method="post" action="/tositteet/uusi" novalidate
+      hx-post="/tositteet/uusi/laske" hx-trigger="input delay:300ms, change" hx-target="#summat"
+      hx-swap="innerHTML" hx-sync="this:replace">
+  <input type="hidden" name="korvaa" value="{{ a.korvaa }}">
+  <fieldset class="valitsin">
+    <legend class="kentta__nimi">Tyyppi</legend>
+    {% for arvo, nimi in TYYPIT.items() %}
+    <label class="valitsin__vaihtoehto">
+      <input type="radio" name="tyyppi" value="{{ arvo }}" {% if a.tyyppi == arvo %}checked{% endif %}>
+      <span>{{ nimi }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <p class="ohje" data-tyyppi-ohje="muu" {% if a.tyyppi != "muu" %}hidden{% endif %}>
+    Muu = ei tuloa eikä menoa, esim. oma raha yritykseen tai yksityisotto. Ei näy tuloissa, menoissa eikä ALV:ssa.
+  </p>
+  {{ virhe("tyyppi") }}
+
+  <div class="ruudukko">
+    <label class="kentta">
+      <span class="kentta__nimi">Päivämäärä</span>
+      <input type="date" name="pvm" value="{{ a.pvm }}" required {{ invalid("pvm") }}
+             hx-post="/tositteet/uusi/rivit" hx-trigger="change" hx-target="#rivit">
+      {{ virhe("pvm") }}
+    </label>
+    <label class="kentta">
+      <span class="kentta__nimi">Maksupäivä</span>
+      <input type="date" name="maksupvm" value="{{ a.maksupvm }}" {{ invalid("maksupvm") }}>
+      <span class="kentta__ohje" data-tyyppi-kentta="osto muu" {% if a.tyyppi == "myynti" %}hidden{% endif %}>Jätä tyhjäksi, jos ei ole vielä maksettu.</span>
+      <span class="kentta__ohje" data-tyyppi-kentta="myynti" {% if a.tyyppi != "myynti" %}hidden{% endif %}>Jätä tyhjäksi, kunnes asiakas maksaa. Lasku tulee tuloihin maksupäivänä.</span>
+      {{ virhe("maksupvm") }}
+    </label>
+    <label class="kentta">
+      <span class="kentta__nimi" data-tyyppi-kentta="osto muu" {% if a.tyyppi == "myynti" %}hidden{% endif %}>Vastapuoli</span>
+      <span class="kentta__nimi" data-tyyppi-kentta="myynti" {% if a.tyyppi != "myynti" %}hidden{% endif %}>Asiakas</span>
+      <input type="text" name="vastapuoli" value="{{ a.vastapuoli }}" required autofocus
+             placeholder="esim. Bauhaus tai Malli Energia" {{ invalid("vastapuoli") }}>
+      {{ virhe("vastapuoli") }}
+    </label>
+    <label class="kentta">
+      <span class="kentta__nimi">Kululaji</span>
+      <select name="kululaji" required {{ invalid("kululaji") }}>
+        <option value="">Valitse</option>
+        {% for k in kululajit %}
+        <option value="{{ k.nimi }}" data-laji="{{ k.tyyppi }}" {% if a.kululaji == k.nimi %}selected{% endif %}>{{ k.nimi }}</option>
+        {% endfor %}
+      </select>
+      {{ virhe("kululaji") }}
+    </label>
+    <label class="kentta ruudukko__leveä">
+      <span class="kentta__nimi">Kuvaus <span class="valinnainen">(valinnainen)</span></span>
+      <input type="text" name="kuvaus" value="{{ a.kuvaus }}" placeholder="esim. Terassin korjaus">
+    </label>
+    <label class="kentta" data-tyyppi-kentta="myynti" {% if a.tyyppi != "myynti" %}hidden{% endif %}>
+      <span class="kentta__nimi">Laskunumero</span>
+      <input type="text" name="laskunumero" value="{{ a.laskunumero }}" required {{ invalid("laskunumero") }}>
+      <span class="kentta__ohje">Pakollinen. Sama numero kuin Invoicerin laskussa.</span>
+      {{ virhe("laskunumero") }}
+    </label>
+    <label class="kentta" data-tyyppi-kentta="myynti" {% if a.tyyppi != "myynti" %}hidden{% endif %}>
+      <span class="kentta__nimi">Eräpäivä <span class="valinnainen">(valinnainen)</span></span>
+      <input type="date" name="erapaiva" value="{{ a.erapaiva }}" {{ invalid("erapaiva") }}>
+      {{ virhe("erapaiva") }}
+    </label>
+    <label class="kentta" data-tyyppi-kentta="myynti" {% if a.tyyppi != "myynti" %}hidden{% endif %}>
+      <span class="kentta__nimi">Hyvittää laskun <span class="valinnainen">(vain hyvityslaskussa)</span></span>
+      <input type="text" name="hyvitettava" value="{{ a.hyvitettava }}" {{ invalid("hyvitettava") }}>
+      <span class="kentta__ohje">Hyvityslaskun summat kirjoitetaan miinusmerkkisinä, esim. −1 255,00.</span>
+      {{ virhe("hyvitettava") }}
+    </label>
+  </div>
+
+  <section class="osio" aria-labelledby="rivit-otsikko">
+    <h2 id="rivit-otsikko" class="kentta__nimi">Rivit</h2>
+    <p class="kentta__ohje">Jos kuitissa tai laskussa on eri ALV-kantoja (esim. polttoaine 25,5 % ja kahvi 13,5 %), tee kullekin oma rivi.</p>
+    <div id="rivit">
+      {% include "_rivit.html" %}
+    </div>
+    {{ virhe("rivit") }}
+    <button type="button" class="painike painike--teksti"
+            hx-get="/tositteet/uusi/rivi" hx-target="#rivit" hx-swap="beforeend"
+            hx-include="[name=pvm]"
+            hx-trigger="click consume">Lisää rivi</button>
+  </section>
+
+  <section class="yhteenveto">
+    <div id="summat">{% include "_summat.html" %}</div>
+    <label class="kentta tarkistussumma">
+      <span class="kentta__nimi">Loppusumma <span class="valinnainen">(tarkistus)</span></span>
+      <input type="text" name="loppusumma" value="{{ a.loppusumma }}" inputmode="decimal" class="numero"
+             placeholder="0,00" {{ invalid("loppusumma") }}>
+      <span class="kentta__ohje">Kirjoita kuitin tai laskun loppusumma, niin näet täsmäävätkö rivit.</span>
+    </label>
+  </section>
+
+  <div class="toiminnot">
+    {% if lomake.kaksoiskappaleet or lomake.huomautukset %}
+    <button type="submit" class="painike painike--paa" name="tallenna_silti" value="1">Tallenna silti</button>
+    {% else %}
+    <button type="submit" class="painike painike--paa">Tallenna</button>
+    {% endif %}
+    <a class="painike painike--teksti" href="/tositteet">Peruuta</a>
+  </div>
+</form>
+{% endblock %}

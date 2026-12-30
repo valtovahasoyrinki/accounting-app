@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-11",
+  "vastapuoli": "Huoltoasema Testiö",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Diesel ja pesuneste",
+  "kululaji_ehdotus": "Henkilöauton kulut",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "64.29",
+      "alv_euro": "16.40",
+      "verollinen": "80.69"
+    }
+  ],
+  "loppusumma": "80.69",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

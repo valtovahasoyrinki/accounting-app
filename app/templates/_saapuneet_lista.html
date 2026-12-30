@@ -1,0 +1,61 @@
+{# Päivittyy kahden sekunnin välein, kun Claude vielä lukee kuitteja. #}
+<div {% if luetaan %}hx-get="/saapuneet" hx-trigger="every 2s" hx-target="#saapuneet-lista"{% endif %}>
+{% for virhe in tilanne.virheet %}
+<p class="ilmoitus ilmoitus--varoitus" role="alert">{{ virhe }}</p>
+{% endfor %}
+
+{% if tilanne.kesken %}
+<ul class="lista">
+  {% for s in tilanne.kesken %}
+  <li>
+    <a class="listarivi listarivi--saapunut" href="/saapuneet/{{ s.id }}">
+      <span class="listarivi__pvm">{% if s.pvm %}{{ s.pvm | listapvm }}{% endif %}</span>
+      <span class="listarivi__nimi">
+        <span class="listarivi__vastapuoli">{{ s.vastapuoli }}</span>
+        {% if s.ehdotus and s.ehdotus.kuvaus %}<span class="listarivi__kuvaus">{{ s.ehdotus.kuvaus }}</span>{% endif %}
+      </span>
+      <span class="listarivi__laji">{% if s.on_myynti %}{{ "Hyvityslasku" if s.loppusumma is not none and s.loppusumma < 0 else "Myyntilasku" }}{% else %}{{ (s.ehdotus or {}).get("kululaji_ehdotus") or "" }}{% endif %}</span>
+      <span class="listarivi__tila">
+        {% if s.tila == "odottaa" %}<span class="merkki merkki--maksamatta">Luetaan…</span>
+        {% elif s.tila == "epäonnistui" %}<span class="merkki merkki--virhe">Luenta epäonnistui</span>
+        {% elif s.epavarmat %}<span class="merkki merkki--varoitus" title="Claude ei ollut varma näistä">Tarkista: {% for k in s.epavarmat %}{{ KENTTIEN_NIMET.get(k, k) }}{{ ", " if not loop.last }}{% endfor %}</span>
+        {% endif %}
+      </span>
+      <span class="listarivi__summa">{% if s.loppusumma is not none %}{% if s.on_myynti and s.loppusumma < 0 %}{{ s.loppusumma | euro }}{% elif s.on_myynti %}<span class="summamerkki">{{ s.loppusumma | euro_etumerkki }}</span>{% else %}{{ (-s.loppusumma) | euro }}{% endif %}{% endif %}</span>
+      <span class="listarivi__nuoli" aria-hidden="true">›</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+<p class="huomautus">{{ tilanne.kesken | length }} {{ "tosite odottaa" if tilanne.kesken | length == 1 else "tositetta odottaa" }} hyväksyntää.
+  Claude lukee uudet kuitit ja laskut automaattisesti.</p>
+{% else %}
+<p class="tyhja">Ei uusia kuitteja. Kuvaa kuitti puhelimella iCloud Driven kansioon Kirjanpito/Saapuneet.</p>
+{% endif %}
+
+{% if tilanne.kaksoiskappaleet %}
+<section class="osio">
+  <h2>Jo käsitellyt</h2>
+  <p class="huomautus">Näiden tiedostojen sisältö on jo kirjattu tai hylätty aiemmin. Siirrä ne arkiston
+    Kaksoiskappaleet-kansioon, niin ne eivät jää Saapuneisiin.</p>
+  <ul class="lista">
+    {% for polku, aiempi in tilanne.kaksoiskappaleet %}
+    <li class="listarivi listarivi--lomake">
+      <span class="listarivi__nimi"><span class="listarivi__vastapuoli">{{ polku.name }}</span>
+        <span class="listarivi__kuvaus">
+          {% if aiempi.tosite_id %}sama kuin <a href="/tositteet/{{ aiempi.tosite_id }}">tosite</a>{% else %}hylätty aiemmin{% endif %}
+        </span></span>
+      <form method="post" action="/saapuneet/kaksoiskappale">
+        <input type="hidden" name="tiedostonimi" value="{{ polku.name }}">
+        <button type="submit" class="painike painike--toissijainen">Siirrä arkistoon</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<details class="huomautus kansiopolku"><summary>Mistä kuitit ja laskut tulevat?</summary>
+  Kuvaa kuitti puhelimella tai tallenna Invoicerin lasku-PDF iCloud Driven kansioon Kirjanpito/Saapuneet,
+  tai valitse tiedosto Lisää tiedosto -painikkeella. Kansio: {{ kansio }}</details>
+</div>

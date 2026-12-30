@@ -1,0 +1,5 @@
+# Kehitystyökalut (testit ja koodin tarkistus)
+-r requirements.txt
+pytest
+ruff
+httpx

@@ -1,0 +1,26 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-09-18",
+  "vastapuoli": "Huoltoasema Testiö",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Polttoaine ja kahvi",
+  "kululaji_ehdotus": "Henkilöauton kulut",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "52.16",
+      "alv_euro": "13.30",
+      "verollinen": "65.46"
+    },
+    {
+      "alv_prosentti": "13.5",
+      "veroton": "7.14",
+      "alv_euro": "0.96",
+      "verollinen": "8.10"
+    }
+  ],
+  "loppusumma": "73.56",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

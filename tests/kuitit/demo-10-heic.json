@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-17",
+  "vastapuoli": "Kahvila Testikuppi",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Aamukahvi",
+  "kululaji_ehdotus": "Muut kulut",
+  "rivit": [
+    {
+      "alv_prosentti": "13.5",
+      "veroton": "6.17",
+      "alv_euro": "0.83",
+      "verollinen": "7.00"
+    }
+  ],
+  "loppusumma": "7.00",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

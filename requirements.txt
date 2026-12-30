@@ -1,0 +1,10 @@
+# Sovelluksen kirjastot. Asennus: .venv/bin/pip install -r requirements.txt
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+openpyxl
+anthropic
+python-dotenv
+pillow
+pillow-heif

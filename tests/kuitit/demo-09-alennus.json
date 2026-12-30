@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-15",
+  "vastapuoli": "Rautamaailma Testi",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Akku ja teräsarja",
+  "kululaji_ehdotus": "Työkalut ja pienhankinnat",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "72.59",
+      "alv_euro": "18.51",
+      "verollinen": "91.10"
+    }
+  ],
+  "loppusumma": "91.10",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block otsikko %}Kirjanpito{% endblock %} – VALTO.fi</title>
+  <link rel="stylesheet" href="{{ staattinen('tyyli.css') }}">
+  <script src="{{ staattinen('htmx.min.js') }}" defer></script>
+  <script src="{{ staattinen('sovellus.js') }}" defer></script>
+</head>
+<body>
+  <a class="ohitus" href="#sisalto">Siirry sisältöön</a>
+  <header class="ylapalkki">
+    <a class="sanamerkki" href="/" aria-label="VALTO.fi, etusivu">VALTO<span class="sanamerkki__fi">.fi</span></a>
+  </header>
+  <div class="kehys">
+    <nav class="sivupalkki" aria-label="Päävalikko">
+      <a class="painike painike--toissijainen uusi-painike" href="/tositteet/uusi">Uusi tosite</a>
+      <ul class="valikko">
+        <li><a href="/" {% if aktiivinen == "etusivu" %}aria-current="page"{% endif %}>Etusivu</a></li>
+        {% set odottaa = saapuneita() %}
+        <li><a href="/saapuneet" {% if aktiivinen == "saapuneet" %}aria-current="page"{% endif %}>
+          <span>Saapuneet</span>
+          {% if odottaa %}<span class="maaramerkki" aria-label="{{ odottaa }} hyväksymätöntä">{{ odottaa }}</span>{% endif %}
+        </a></li>
+        <li><a href="/tositteet" {% if aktiivinen == "tositteet" %}aria-current="page"{% endif %}>Tositteet</a></li>
+        <li><a href="/km" {% if aktiivinen == "km" %}aria-current="page"{% endif %}>Km-päiväkirja</a></li>
+        <li><a href="/raportit" {% if aktiivinen == "raportit" %}aria-current="page"{% endif %}>Raportit</a></li>
+      </ul>
+      <dl class="pikanappaimet">
+        <dt>Pikanäppäimet</dt>
+        <dd><kbd>n</kbd> uusi tosite</dd>
+        <dd><kbd>/</kbd> haku</dd>
+      </dl>
+    </nav>
+    <main id="sisalto" class="sisalto {% block sisalto_luokka %}{% endblock %}">
+      {% block sisalto %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

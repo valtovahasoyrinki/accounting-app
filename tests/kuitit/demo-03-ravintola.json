@@ -1,0 +1,32 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-09-24",
+  "vastapuoli": "Ravintola Testipöytä",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Lounas asiakkaan kanssa",
+  "kululaji_ehdotus": "Edustuskulut",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "7.09",
+      "alv_euro": "1.81",
+      "verollinen": "8.90"
+    },
+    {
+      "alv_prosentti": "13.5",
+      "veroton": "24.67",
+      "alv_euro": "3.33",
+      "verollinen": "28.00"
+    },
+    {
+      "alv_prosentti": "0",
+      "veroton": "4.00",
+      "alv_euro": "0.00",
+      "verollinen": "4.00"
+    }
+  ],
+  "loppusumma": "40.90",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

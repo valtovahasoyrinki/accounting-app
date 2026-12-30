@@ -1,0 +1,10 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-19",
+  "vastapuoli": "Testikauppa",
+  "loppusumma": "24.90",
+  "maksutapa": "kortti",
+  "pitaa_merkita_epavarmaksi": [
+    "tosite"
+  ]
+}

@@ -1,0 +1,201 @@
+{% extends "pohja.html" %}
+{% from "_tositerivi.html" import tositerivi %}
+{% block otsikko %}Etusivu{% endblock %}
+{% block sisalto %}
+<div class="otsikkorivi">
+  <h1 class="sivuotsikko">Etusivu</h1>
+  <nav class="vuosivalinta" aria-label="Valitse vuosi">
+    {% for v in vuodet %}
+    <a href="/?vuosi={{ v }}" {% if v == valittu %}aria-current="page"{% endif %}>{{ v }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+{% if ilmoitus %}<p class="ilmoitus" role="status">{{ ilmoitus }}</p>{% endif %}
+{% if virhe %}<p class="ilmoitus ilmoitus--virhe" role="alert">{{ virhe }}</p>{% endif %}
+
+<section class="tunnusluvut" aria-label="Vuosi {{ yhteenveto.vuosi }}">
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Tulot {{ yhteenveto.vuosi }}</p>
+    <p class="tunnusluku__arvo">{{ yhteenveto.tulot | euro }}</p>
+    <p class="tunnusluku__lisa">ilman ALV:tä</p>
+  </div>
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Menot {{ yhteenveto.vuosi }}</p>
+    <p class="tunnusluku__arvo">{{ yhteenveto.menot | euro }}</p>
+    <p class="tunnusluku__lisa">ilman vähennettävää ALV:tä</p>
+  </div>
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">ALV maksettava {{ yhteenveto.vuosi }}</p>
+    <p class="tunnusluku__arvo">{{ yhteenveto.alv_maksettava | euro }}</p>
+    <p class="tunnusluku__lisa">myynnin ALV − ostojen ALV</p>
+  </div>
+</section>
+{% include "_kuukausikaavio.html" %}
+<p class="huomautus">Luvut maksupäivän mukaan. Maksamattomat tositteet eivät ole mukana.
+  {% if yhteenveto.maksamatta %}
+  <a href="/tositteet?nayta=maksamatta">{{ yhteenveto.maksamatta }} maksamatta (kaikki vuodet) ›</a>
+  {% endif %}
+</p>
+
+{% set odottaa = saapuneita() %}
+{% if odottaa %}
+<a class="odottaa" href="/saapuneet">
+  <span class="odottaa__selite">Odottaa hyväksyntää</span>
+  <span class="odottaa__maara">{{ odottaa }} {{ "tosite" if odottaa == 1 else "tositetta" }}</span>
+  <span class="listarivi__nuoli" aria-hidden="true">›</span>
+</a>
+{% endif %}
+{% if palautus %}<p class="ilmoitus" role="status">Kirjanpito palautettiin {{ palautus.aika.date() | pvm }} kopiosta <code>{{ palautus.kopio }}</code>.
+  Aiempi tilanne on tallessa{% if palautus.tietokanta_talteen %}: <code>{{ palautus.tietokanta_talteen }}</code>{% endif %}{% if palautus.arkisto_talteen %} ja <code>{{ palautus.arkisto_talteen }}</code>{% endif %}.</p>{% endif %}
+{% if varmuuskopio.muistuta %}
+<form method="post" action="/varmuuskopio" class="ilmoitus ilmoitus--varoitus varmuuskopio__muistutus">
+  <span>{% if varmuuskopio.kopio %}Viimeisin varmuuskopio on {{ varmuuskopio.paivia }} päivän takaa.{% else %}Kirjanpidosta ei ole vielä varmuuskopiota.{% endif %}</span>
+  <button type="submit" class="painike painike--toissijainen">Varmuuskopioi nyt</button>
+</form>
+{% endif %}
+{% for v in vioittuneet_alv %}
+<p class="ilmoitus ilmoitus--virhe" role="alert">Vuoden {{ v }} tallennetut ALV-ilmoitustiedot ovat vioittuneet. Ota tietokannasta varmuuskopio ja pyydä apua.</p>
+{% endfor %}
+{% for kausi in muuttuneet_alv %}
+<p class="ilmoitus ilmoitus--varoitus" role="alert">ALV-kauden {{ kausi.nimi }} luvut ovat muuttuneet sen jälkeen, kun merkitsit sen ilmoitetuksi.
+  <a href="/raportit?vuosi={{ kausi.vuosi }}&kausi={{ kausi.kuukausi or 'vuosi' }}">Katso erot ja tee oikaisu ›</a></p>
+{% endfor %}
+{% if seuraava_alv %}
+<a class="odottaa" href="/raportit?vuosi={{ seuraava_alv.kausi.vuosi }}&kausi={{ seuraava_alv.kausi.kuukausi or 'vuosi' }}">
+  <span class="odottaa__selite">Seuraava ALV-ilmoitus: {{ seuraava_alv.kausi.nimi }}, viimeistään {{ seuraava_alv.kausi.erapaiva | viikonpaiva }} {{ seuraava_alv.kausi.erapaiva | pvm }}</span>
+  <span class="odottaa__maara">{{ "palautus" if seuraava_alv.maksettava < 0 else "maksettava" }} {{ (-seuraava_alv.maksettava if seuraava_alv.maksettava < 0 else seuraava_alv.maksettava) | euro }}</span>
+  <span class="listarivi__nuoli" aria-hidden="true">›</span>
+</a>
+{% endif %}
+
+
+{% if avoimet %}
+<section class="osio" aria-labelledby="avoimet-otsikko">
+  <div class="osio__otsikko">
+    <h2 id="avoimet-otsikko">Avoimet myyntilaskut</h2>
+    <span class="osio__summa">{{ avoimet | map(attribute="avoin_summa") | sum | euro }}</span>
+  </div>
+  <p class="huomautus">Laskutettu, mutta asiakas ei ole vielä maksanut. Lasku tulee tuloihin ja ALV:hen maksupäivänä.</p>
+  <ul class="lista">
+    {% for t in avoimet %}
+    {% set myohassa = t.myohassa_paivia(tanaan) %}
+    {% set hyvitetty = t.avoimet_hyvitykset | map(attribute="summat.verollinen") | sum %}
+    {% set kuittaus = not t.on_hyvitys and t.avoin_summa <= 0 %}
+    <li class="avoin">
+      <span class="listarivi__pvm">{{ t.pvm | listapvm }}</span>
+      <a class="avoin__linkki" href="/tositteet/{{ t.id }}">
+        <span class="listarivi__vastapuoli">{{ t.vastapuoli }}</span>
+        <span class="listarivi__kuvaus">
+          {%- if t.on_hyvitys %}Hyvityslasku {{ t.laskunumero }}{% if t.hyvitettava_laskunumero %} · hyvittää laskun {{ t.hyvitettava_laskunumero }}{% endif %}
+          {%- else %}Lasku {{ t.laskunumero }}{% if t.erapaiva %} · eräpäivä {{ t.erapaiva | pvm }}{% endif %}{% if t.avoimet_hyvitykset %} · hyvitetty {{ hyvitetty | euro }}{% endif %}{% endif -%}
+        </span>
+        <span class="listarivi__nuoli" aria-hidden="true">›</span>
+      </a>
+      <span class="listarivi__tila">{% if myohassa %}<span class="merkki merkki--varoitus">Myöhässä {{ myohassa }} pv</span>{% endif %}</span>
+      <span class="listarivi__summa">{% if t.avoin_summa > 0 %}<span class="summamerkki">{{ t.avoin_summa | euro_etumerkki }}</span>{% else %}{{ t.avoin_summa | euro }}{% endif %}</span>
+      <details class="avoin__maksu">
+        <summary class="painike painike--toissijainen">
+          {%- if t.on_hyvitys %}Hyvitys palautettu{% elif kuittaus %}Kuittaa hyvityksellä{% else %}Asiakas maksoi{% endif -%}
+        </summary>
+        <form method="post" action="/tositteet/{{ t.id }}/maksettu" class="avoin__lomake">
+          <input type="hidden" name="paluu" value="etusivu">
+          <label class="kentta">
+            <span class="kentta__nimi">{% if t.on_hyvitys %}Palautuspäivä{% elif kuittaus %}Kuittauspäivä{% else %}Maksupäivä{% endif %}</span>
+            <input type="date" name="maksupvm" value="{{ tanaan.isoformat() }}" max="{{ tanaan.isoformat() }}" required>
+          </label>
+          {% if t.on_hyvitys %}
+          <p class="kentta__ohje">Päivä, jona maksoit hyvityksen takaisin asiakkaalle. Hyvitys pienentää sen vuoden tuloja.</p>
+          {% elif kuittaus %}
+          <p class="kentta__ohje">Hyvitys kattaa laskun, joten asiakas ei maksa mitään. Lasku ja hyvitys kirjataan tälle päivälle, ja ne kumoavat toisensa.</p>
+          {% elif t.avoimet_hyvitykset %}
+          <p class="kentta__ohje">Asiakas maksaa {{ t.avoin_summa | euro }} (hyvitys vähennetty). Hyvityslasku {% for h in t.avoimet_hyvitykset %}{{ h.laskunumero }}{{ ", " if not loop.last }}{% endfor %} merkitään samalle päivälle.</p>
+          {% endif %}
+          <p class="kentta__ohje">Päivää ei voi muuttaa jälkikäteen. Tarkista se tiliotteelta.</p>
+          <div class="toiminnot toiminnot--tiivis">
+            <button type="submit" class="painike painike--paa">{% if t.on_hyvitys %}Merkitse palautetuksi{% elif kuittaus %}Kuittaa{% else %}Merkitse maksetuksi{% endif %}</button>
+            <button type="button" class="painike painike--teksti" data-sulje-details>Peruuta</button>
+          </div>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if valittu < kuluva %}
+<section class="osio lukitus">
+  {% if lukittu %}
+  <p class="huomautus">Vuosi {{ valittu }} on lukittu. Sille ei voi kirjata maksuja, eikä sen maksettuja tositteita voi mitätöidä.</p>
+  {% else %}
+  <details class="lukitus__avaus">
+    <summary class="painike painike--toissijainen">Vuoden lukitus</summary>
+    <form method="post" action="/vuodet/{{ valittu }}/lukitse" class="lukitus__lomake">
+      <p>Lukitse vuosi, kun sen ALV-ilmoitus ja veroilmoitus on tehty. Sen jälkeen vuodelle ei voi
+        merkitä maksuja eikä vuonna maksettuja tositteita voi mitätöidä, joten ilmoitetut luvut eivät muutu.
+        Lukitusta ei voi purkaa sovelluksessa.</p>
+      {% if maksamattomat %}
+      <p class="kentta__virhe varoitus summavaroitus">Vuoden {{ valittu }} päivämäärällä on {{ maksamattomat }}
+        maksamatonta tositetta. Ne eivät kuulu vuoden {{ valittu }} lukuihin, ja ne voi merkitä maksetuiksi
+        myöhemmin, kun maksupäivä on avoimella vuodella.</p>
+      {% endif %}
+      <label class="valintaruutu">
+        <input type="checkbox" name="vahvistus" value="1" required>
+        Vuoden {{ valittu }} ilmoitukset on tehty
+      </label>
+      <div class="toiminnot toiminnot--tiivis">
+        <button type="submit" class="painike painike--vaarallinen">Lukitse vuosi {{ valittu }}</button>
+        <button type="button" class="painike painike--teksti" data-sulje-details>Peruuta</button>
+      </div>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="osio">
+  <div class="osio__otsikko">
+    <h2>Viimeisimmät tositteet {{ valittu }}</h2>
+    <a href="/tositteet">Kaikki tositteet ›</a>
+  </div>
+  {% if viimeisimmat %}
+  <ul class="lista">
+    {% for t in viimeisimmat %}{{ tositerivi(t) }}{% endfor %}
+  </ul>
+  {% else %}
+  <p class="tyhja">Ei vielä tositteita. <a href="/tositteet/uusi">Kirjaa ensimmäinen tosite</a>.</p>
+  {% endif %}
+</section>
+{% set k = varmuuskopio.kopio %}
+<section class="osio varmuuskopio" aria-labelledby="varmuuskopio-otsikko">
+  <div class="osio__otsikko">
+    <h2 id="varmuuskopio-otsikko">Varmuuskopio</h2>
+  </div>
+  <div class="varmuuskopio__rivi">
+    <p>{% if k %}Viimeisin {{ k.aika.date() | pvm }} klo {{ k.aika.strftime("%H.%M") }} (<code>{{ k.nimi }}</code>):
+      tietokanta ({{ k.tositteita }} {{ "tosite" if k.tositteita == 1 else "tositetta" }}){% for nimi, n in k.kansiot %}, {{ nimi }} ({{ n }} {{ "tiedosto" if n == 1 else "tiedostoa" }}){% endfor %}.
+      {% if varmuuskopio.uusia %}<span class="raportti__selite merkki--varoitus">Kopion jälkeen on kirjattu {{ varmuuskopio.uusia }} {{ "tosite" if varmuuskopio.uusia == 1 else "tositetta" }}.</span>{% endif %}
+      {% else %}Ei vielä yhtään varmuuskopiota.{% endif %}
+      <span class="raportti__selite" title="{{ varmuuskopio.kansio }}">Kopiot tallentuvat kansioon {{ varmuuskopio.kansio_nimi }}, ja iCloud siirtää ne pilveen taustalla.
+        {% if varmuuskopio.maara %}Kopioita {{ varmuuskopio.maara }}, yhteensä {{ "%.1f" | format(varmuuskopio.koko_mt) | replace(".", ",") }} Mt.{% endif %}
+        Vanhoja kopioita ei poisteta.</span></p>
+    {% if not varmuuskopio.muistuta %}
+    <form method="post" action="/varmuuskopio"><button type="submit" class="painike painike--toissijainen">Varmuuskopioi nyt</button></form>
+    {% endif %}
+  </div>
+  <details class="raportti__erittely">
+    <summary>Miten kopio palautetaan? ›</summary>
+    <ol class="varmuuskopio__ohje">
+      <li>Sammuta sovellus: paina Ctrl+C terminaalissa, jossa se on käynnissä.</li>
+      <li>Avaa terminaali projektikansiossa: <code>cd ~/PycharmProjects/Kirjanpito</code></li>
+      <li>Katso kopiot: <code>.venv/bin/python scripts/varmuuskopio.py lista</code></li>
+      <li>Palauta{% if k %} viimeisin kopio{% endif %}: <code>.venv/bin/python scripts/varmuuskopio.py palauta {{ k.nimi if k else "KOPION_NIMI" }}</code></li>
+      <li>Kirjoita PALAUTA. Nykyinen tietokanta ja Arkisto siirretään ensin talteen nimellä <code>ennen-palautusta</code>, joten mitään ei poisteta.
+        Jos nykyisessä kirjanpidossa on kopion jälkeisiä tositteita, komento kertoo ne eikä palauta ilman erillistä lupaa.</li>
+      <li>Käynnistä sovellus uudelleen.</li>
+      <li>Saapuneet-kansiota palautus ei muuta. Tarvittaessa kopioi kuitit kopion Saapuneet-kansiosta takaisin Finderissa.</li>
+    </ol>
+  </details>
+</section>
+{% endblock %}

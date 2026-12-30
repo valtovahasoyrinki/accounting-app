@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-02",
+  "vastapuoli": "Kahvila Testikuppi",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Kahvi ja pulla",
+  "kululaji_ehdotus": "Muut kulut",
+  "rivit": [
+    {
+      "alv_prosentti": "13.5",
+      "veroton": "7.49",
+      "alv_euro": "1.01",
+      "verollinen": "8.50"
+    }
+  ],
+  "loppusumma": "8.50",
+  "maksutapa": "mobiilimaksu",
+  "epavarmat_kentat": []
+}

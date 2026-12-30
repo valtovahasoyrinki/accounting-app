@@ -1,0 +1,143 @@
+{% extends "pohja.html" %}
+{% block otsikko %}{{ tosite.numero }} {{ tosite.vastapuoli }}{% endblock %}
+{% block sisalto %}
+<p class="murupolku"><a href="/tositteet">‹ Tositteet</a></p>
+
+{% if ilmoitus %}<p class="ilmoitus" role="status">{{ ilmoitus }}</p>{% endif %}
+{% if virheet.tosite %}<p class="ilmoitus ilmoitus--virhe" role="alert">{{ virheet.tosite }}</p>{% endif %}
+{% if lukittu %}<p class="huomautus lukittu-huomautus">Tositteen maksuvuosi on lukittu, joten tositetta ei voi mitätöidä.</p>{% endif %}
+{% if virheet.maksupvm and not tosite.maksamatta %}<p class="ilmoitus ilmoitus--virhe" role="alert">{{ virheet.maksupvm }}</p>{% endif %}
+
+<header class="tositeotsikko">
+  <p class="tositeotsikko__numero">Tosite {{ tosite.numero }}
+    {% if tosite.tila == "mitätöity" %}<span class="merkki merkki--virhe">Mitätöity</span>
+    {% elif tosite.tila == "hyväksytty" %}<span class="merkki merkki--ok">Hyväksytty</span>{% endif %}
+  </p>
+  <h1 class="sivuotsikko{% if tosite.tila == 'mitätöity' %} yliviivattu{% endif %}">{{ tosite.vastapuoli }}</h1>
+  <p class="iso-summa{% if tosite.tila == 'mitätöity' %} yliviivattu{% endif %}">
+    {% if tosite.tyyppi == "osto" %}{{ (-tosite.summat.verollinen) | euro }}
+    {% elif tosite.tyyppi == "myynti" %}{{ tosite.summat.verollinen | euro_etumerkki }}
+    {% else %}{{ tosite.summat.verollinen | euro }}{% endif %}
+  </p>
+</header>
+
+{% if tosite.tila == "mitätöity" %}
+<p class="ilmoitus ilmoitus--virhe">Mitätöity {{ tosite.mitatoity_aika | aikaleima }}: {{ tosite.mitatoinnin_syy }}.
+  Tosite ei vaikuta summiin. Numero {{ tosite.numero }} säilyy.</p>
+{% if tosite.korvaaja_id %}
+<p class="linkkirivi">Korvattu tositteella <a href="/tositteet/{{ tosite.korvaaja_id }}">{{ tosite.korvaaja_numero }} ›</a></p>
+{% elif not lukittu %}
+<p class="toiminnot toiminnot--ylhaalla">
+  <a class="painike painike--paa" href="/tositteet/uusi?pohja={{ tosite.id }}">Kirjaa korvaava tosite</a>
+</p>
+{% endif %}
+{% endif %}
+{% if tosite.korvaa_tosite_id %}
+<p class="linkkirivi">Korvaa mitätöidyn tositteen <a href="/tositteet/{{ tosite.korvaa_tosite_id }}">{{ tosite.korvaa_numero }} ›</a></p>
+{% endif %}
+
+{% if tosite.tiedosto %}
+<p class="liite"><a href="/tositteet/{{ tosite.id }}/tiedosto" target="_blank" rel="noopener">Avaa alkuperäinen kuitti ›</a>
+  <span class="huomautus">{{ tosite.tiedosto }}</span></p>
+{% endif %}
+
+<dl class="tiedot">
+  <div><dt>Tyyppi</dt><dd>{{ TYYPIT[tosite.tyyppi] }}{% if tosite.on_hyvitys %}, hyvityslasku{% endif %}</dd></div>
+  <div><dt>Päivämäärä</dt><dd>{{ tosite.pvm | pvm }}</dd></div>
+  <div><dt>Maksupäivä</dt>
+    <dd>{% if tosite.maksupvm %}{{ tosite.maksupvm | pvm }}{% else %}<span class="merkki merkki--maksamatta">Maksamatta</span>{% endif %}</dd></div>
+  <div><dt>Kululaji</dt><dd>{{ tosite.kululaji }}</dd></div>
+  {% if tosite.kuvaus %}<div><dt>Kuvaus</dt><dd>{{ tosite.kuvaus }}</dd></div>{% endif %}
+  {% if tosite.laskunumero %}<div><dt>Laskunumero</dt><dd>{{ tosite.laskunumero }}</dd></div>{% endif %}
+  {% if tosite.erapaiva %}<div><dt>Eräpäivä</dt><dd>{{ tosite.erapaiva | pvm }}
+    {% if tosite.tila == "hyväksytty" and tosite.myohassa_paivia() %}<span class="merkki merkki--varoitus">Myöhässä {{ tosite.myohassa_paivia() }} pv</span>{% endif %}</dd></div>{% endif %}
+  {% if tosite.hyvitettava_laskunumero %}<div><dt>Hyvittää laskun</dt>
+    <dd>{% if tosite.hyvitettava_id %}<a href="/tositteet/{{ tosite.hyvitettava_id }}">{{ tosite.hyvitettava_laskunumero }} ›</a>{% else %}{{ tosite.hyvitettava_laskunumero }} <span class="huomautus">(ei kirjanpidossa)</span>{% endif %}</dd></div>{% endif %}
+  {% if tosite.maksamatta and tosite.avoimet_hyvitykset %}<div><dt>Avoinna</dt><dd>{{ tosite.avoin_summa | euro }} <span class="huomautus">(hyvitykset vähennetty)</span></dd></div>{% endif %}
+  {% if tosite.hyvitykset %}<div><dt>Hyvitetty</dt>
+    <dd>{% for h in tosite.hyvitykset %}<a href="/tositteet/{{ h.id }}">hyvityslasku {{ h.laskunumero }} ({{ h.summat.verollinen | euro }}) ›</a>{{ ", " if not loop.last }}{% endfor %}</dd></div>{% endif %}
+  <div><dt>Lähde</dt><dd>{{ {"käsin": "Kirjattu käsin", "ai": "Kuitin luenta, tarkistettu", "tuonti": "Tuotu aiemmasta palvelusta"}[tosite.lahde] }}</dd></div>
+</dl>
+
+<table class="erittely erittely--rivit">
+  <thead>
+    <tr>
+      <th scope="col">Rivi</th><th scope="col">Kanta</th><th scope="col">Veroton</th>
+      <th scope="col">ALV</th><th scope="col">Yhteensä</th>{% if tosite.tyyppi == "osto" %}<th scope="col">Liiketoim.</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in tosite.rivit %}
+    <tr>
+      <td class="teksti">{{ r.kuvaus or "–" }}</td>
+      <td>{{ r.alv_prosentti | prosentti }}</td>
+      <td>{{ r.veroton | euro }}</td>
+      <td>{{ r.alv_euro | euro }}</td>
+      <td>{{ r.verollinen | euro }}</td>
+      {% if tosite.tyyppi == "osto" %}<td>{{ r.liiketoiminta_osuus }} %</td>{% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td class="teksti">Yhteensä</td><td></td>
+      <td>{{ tosite.summat.veroton | euro }}</td>
+      <td>{{ tosite.summat.alv | euro }}</td>
+      <td>{{ tosite.summat.verollinen | euro }}</td>{% if tosite.tyyppi == "osto" %}<td></td>{% endif %}
+    </tr>
+  </tfoot>
+</table>
+{% if kirjattava.kirjattava_kulu is not none and tosite.tila != "mitätöity" %}
+<p class="kirjattava">Kirjataan kuluksi {{ kirjattava.kirjattava_kulu | euro }} · ALV-vähennys {{ kirjattava.kirjattava_alv | euro }}</p>
+{% endif %}
+
+{% if tosite.tila == "hyväksytty" and not lukittu %}
+<div class="tositetoiminnot">
+  <a class="painike painike--teksti" href="/tositteet/uusi?pohja={{ tosite.id }}">Kopioi uudeksi tositteeksi</a>
+  {% if tosite.maksamatta and tosite.on_hyvitys and tosite.hyvitettava_maksamatta %}
+  <p class="huomautus">Hyvitys kuitataan laskun <a href="/tositteet/{{ tosite.hyvitettava_id }}">{{ tosite.hyvitettava_laskunumero }}</a> kanssa:
+    kun merkitset sen maksetuksi, tämä hyvitys merkitään samalle päivälle.</p>
+  {% elif tosite.maksamatta %}
+  {% if tosite.avoimet_hyvitykset %}<p class="huomautus">Hyvityslasku {% for h in tosite.avoimet_hyvitykset %}{{ h.laskunumero }}{{ ", " if not loop.last }}{% endfor %} merkitään samalle päivälle.</p>{% endif %}
+  <form method="post" action="/tositteet/{{ tosite.id }}/maksettu" class="rivilomake">
+    <label class="kentta">
+      <span class="kentta__nimi">{% if tosite.on_hyvitys %}Hyvitys palautettu asiakkaalle{% elif tosite.tyyppi == "myynti" %}Asiakas maksoi{% else %}Maksupäivä{% endif %}</span>
+      <input type="date" name="maksupvm" value="{{ tanaan }}" required
+             {% if virheet.maksupvm_silti %}class="kentta--huomautus"{% elif virheet.maksupvm %}aria-invalid="true"{% endif %}>
+    </label>
+    {% if virheet.maksupvm_silti %}
+    <button type="submit" class="painike painike--paa" name="merkitse_silti" value="1">Merkitse maksetuksi silti</button>
+    <p class="kentta__virhe varoitus">{{ virheet.maksupvm }}</p>
+    {% else %}
+    <button type="submit" class="painike painike--paa">Merkitse maksetuksi</button>
+    <p class="kentta__ohje">Maksupäivää ei voi muuttaa jälkikäteen. Tarkista se tiliotteelta.</p>
+    {% if virheet.maksupvm %}<p class="kentta__virhe">{{ virheet.maksupvm }}</p>{% endif %}
+    {% endif %}
+  </form>
+  {% endif %}
+
+  <details class="mitatointi" {% if virheet.syy or virheet.mitatoi_silti %}open{% endif %}>
+    <summary class="painike painike--toissijainen">Mitätöi</summary>
+    <form method="post" action="/tositteet/{{ tosite.id }}/mitatoi" class="mitatointi__lomake">
+      <p>Mitätöity tosite jää listaan ja säilyttää numeronsa, mutta ei enää vaikuta summiin.
+        Jos tiedoissa oli virhe, tee mitätöinnin jälkeen uusi tosite oikeilla tiedoilla.</p>
+      <label class="kentta">
+        <span class="kentta__nimi">Syy</span>
+        <input type="text" name="syy" placeholder="esim. Kirjattu kahdesti" required value="{{ virheet.syy_arvo or '' }}"
+               {% if virheet.syy %}aria-invalid="true"{% endif %}>
+      </label>
+      {% if virheet.syy %}<p class="kentta__virhe">{{ virheet.syy }}</p>{% endif %}
+      {% if virheet.mitatoi_silti %}<p class="kentta__virhe varoitus">{{ virheet.mitatoi_silti }}</p>{% endif %}
+      <div class="toiminnot toiminnot--tiivis">
+        {% if virheet.mitatoi_silti %}
+        <button type="submit" class="painike painike--vaarallinen" name="mitatoi_silti" value="1">Mitätöi silti</button>
+        {% else %}
+        <button type="submit" class="painike painike--vaarallinen">Mitätöi tosite</button>
+        {% endif %}
+        <button type="button" class="painike painike--teksti" data-sulje-details>Peruuta</button>
+      </div>
+    </form>
+  </details>
+</div>
+{% endif %}
+{% endblock %}

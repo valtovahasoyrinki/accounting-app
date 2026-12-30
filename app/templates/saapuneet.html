@@ -1,0 +1,27 @@
+{% extends "pohja.html" %}
+{% block otsikko %}Saapuneet{% endblock %}
+{% block sisalto %}
+<div class="otsikkorivi">
+  <h1 class="sivuotsikko">Saapuneet</h1>
+  <div class="otsikkorivi__toiminnot">
+    <form method="post" action="/saapuneet/lisaa" enctype="multipart/form-data" class="lisaa">
+      <label class="painike painike--toissijainen lisaa__painike">
+        Lisää tiedosto
+        <input type="file" name="tiedostot" multiple class="nakymaton" data-laheta-valittaessa
+               accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,application/pdf,image/*">
+      </label>
+      <noscript><button type="submit" class="painike painike--teksti">Lähetä</button></noscript>
+    </form>
+    {% if tilanne.kesken %}
+    <a class="painike painike--paa" href="/saapuneet/{{ tilanne.kesken[0].id }}">Aloita hyväksyntä</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if ilmoitus %}<p class="ilmoitus" role="status">{{ ilmoitus }}</p>{% endif %}
+{% for v in lisays_virheet %}<p class="ilmoitus ilmoitus--virhe" role="alert">Tiedostoa ei lisätty: {{ v }}</p>{% endfor %}
+
+<div id="saapuneet-lista">
+  {% include "_saapuneet_lista.html" %}
+</div>
+{% endblock %}

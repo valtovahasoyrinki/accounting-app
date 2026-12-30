@@ -1,0 +1,231 @@
+{% extends "pohja.html" %}
+{% block otsikko %}Raportit {{ vuosi }}{% endblock %}
+{% set yhteensa_tila = kuukausittain and alv.kausi.kuukausi is none %}
+{% block sisalto %}
+<div class="otsikkorivi">
+  <h1 class="sivuotsikko">Raportit</h1>
+  <div class="otsikkorivi__toiminnot">
+    <nav class="vuosivalinta" aria-label="Valitse vuosi">
+      {% for v in vuodet %}
+      <a href="/raportit?vuosi={{ v }}" {% if v == vuosi %}aria-current="page"{% endif %}>{{ v }}</a>
+      {% endfor %}
+    </nav>
+    <a class="painike painike--paa" href="/raportit/{{ vuosi }}/excel" download>Vie Exceliin</a>
+  </div>
+</div>
+
+<div class="raportti">
+<p class="huomautus">Luvut maksuperusteella: mukana ovat hyväksytyt tositteet, joiden maksupäivä osuu kauteen.
+  Excel-tiedostossa on vuoden kaikki tositteet, rivit, km-ajot ja alla olevat luvut.</p>
+
+<section class="tunnusluvut raportti__tunnusluvut" aria-label="Tärkeimmät luvut">
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">{{ "Palautettava ALV" if alv.maksettava < 0 else "Maksettava ALV" }}, {{ alv.kausi.nimi }}{% if not alv.kausi.paattynyt %} (kesken){% endif %}</p>
+    <p class="tunnusluku__arvo">{{ (-alv.maksettava if alv.maksettava < 0 else alv.maksettava) | euro }}</p>
+    {% if not yhteensa_tila %}<p class="tunnusluku__lisa raportti__maaraapaiva">Ilmoita ja maksa viimeistään {{ alv.kausi.erapaiva | viikonpaiva }} {{ alv.kausi.erapaiva | pvm }}</p>{% endif %}
+  </div>
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Tulos {{ vuosi }} ennen lisävähennyksiä</p>
+    <p class="tunnusluku__arvo">{{ vero.tulos | euro }}</p>
+  </div>
+</section>
+
+{# --- ALV ------------------------------------------------------------------------------ #}
+<section class="osio" aria-labelledby="alv-otsikko">
+  <div class="osio__otsikko">
+    <h2 id="alv-otsikko">{% if yhteensa_tila %}ALV yhteensä {{ vuosi }}{% else %}ALV-ilmoitus: {{ alv.kausi.nimi }}{% endif %}</h2>
+    {% if not yhteensa_tila %}<span class="raportti__maaraapaiva">Määräpäivä {{ alv.kausi.erapaiva | viikonpaiva }} {{ alv.kausi.erapaiva | pvm }}</span>{% endif %}
+  </div>
+  <p class="huomautus">{% if kuukausittain %}Vuoden {{ vuosi }} ALV ilmoitetaan kuukausittain.{% if yhteensa_tila %} Koko vuoden summa on vain tiedoksi: siitä ei anneta omaa ilmoitusta.{% endif %}{% elif verokausi_asetettu %}Vuoden {{ vuosi }} ALV ilmoitetaan kerran vuodessa.{% else %}Vuoden {{ vuosi }} verokautta ei ole asetuksissa: luvut näytetään koko vuodelta. Tarkista verokausi OmaVerosta.{% endif %}
+    Jos määräpäivä on arkipyhä, se siirtyy seuraavaan arkipäivään.</p>
+  {% if kuukausittain %}
+  <nav class="vuosivalinta kausivalinta" aria-label="Valitse verokausi">
+    {% for kk in range(1, 13) %}
+    <a href="/raportit?vuosi={{ vuosi }}&kausi={{ kk }}" {% if alv.kausi.kuukausi == kk %}aria-current="page"{% endif %}>{{ KUUKAUDET_LYHYT[kk - 1] }}</a>
+    {% endfor %}
+    <a href="/raportit?vuosi={{ vuosi }}&kausi=vuosi" {% if alv.kausi.kuukausi is none %}aria-current="page"{% endif %}>koko vuosi</a>
+  </nav>
+  {% endif %}
+
+  {% if ilmoitus %}<p class="ilmoitus" role="status">{{ ilmoitus }}</p>{% endif %}
+  {% if vuosi in vioittuneet %}<p class="ilmoitus ilmoitus--virhe" role="alert">Vuoden {{ vuosi }} tallennetut ALV-ilmoitustiedot ovat vioittuneet.
+    Ilmoitettuja lukuja ei voida verrata. Ota tietokannasta varmuuskopio ja pyydä apua.</p>{% endif %}
+  {% if virhe %}<p class="ilmoitus ilmoitus--virhe" role="alert">{{ virhe }}</p>{% endif %}
+  {% if ilmoitettu and poikkeamat %}
+  <div class="ilmoitus ilmoitus--varoitus" role="alert">
+    <p><strong>Luvut ovat muuttuneet ilmoituksen jälkeen.</strong> Kausi merkittiin ilmoitetuksi {{ ilmoitettu.aika | aikaleima }},
+      mutta sen jälkeen kaudelle on kirjattu tai siltä on mitätöity tositteita.</p>
+    <table class="erittely raportti__taulukko">
+      <thead><tr><th scope="col">Kohta</th><th scope="col">Ilmoitettu</th><th scope="col">Nyt</th></tr></thead>
+      <tbody>
+        {% for kohta, nyt, ennen in poikkeamat %}<tr><td>{{ kohta }}</td><td>{{ ennen | euro }}</td><td>{{ nyt | euro }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p>Tee oikaisu OmaVerossa ja merkitse kausi sitten uudelleen ilmoitetuksi.</p>
+  </div>
+  {% endif %}
+  {% if not alv.kausi.paattynyt %}<p class="huomautus">Kausi on vielä kesken. Luvut muuttuvat, kun maksuja kirjataan.</p>{% endif %}
+  {% if alv.maksamattomia %}<p class="ilmoitus ilmoitus--neutraali">{{ alv.maksamattomia }} {{ "tosite" if alv.maksamattomia == 1 else "tositetta" }} kauden ajalta on maksamatta, eikä niitä ole luvuissa.
+    <a href="/tositteet?nayta=maksamatta">Katso maksamattomat ›</a></p>{% endif %}
+
+  {% if alv.alvin_ulkopuolella %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Muissa kuin myyntituloissa on 0 %:n rivejä
+    yhteensä {{ alv.alvin_ulkopuolella | euro }} (esim. korko tai vakuutuskorvaus). Niitä ei ole laskettu 0-verokannan liikevaihtoon.
+    Tarkista, kuuluuko jokin niistä ALV-ilmoitukseen.</p>{% endif %}
+  {% if alv.tositteita %}
+  <table class="erittely raportti__taulukko">
+    <thead>
+      <tr><th scope="col">OmaVeron kohta</th>{% if alv.myynnin_vero %}<th scope="col">Veroton myynti</th>{% endif %}<th scope="col">Euroa</th></tr>
+    </thead>
+    <tbody>
+      {% for k, vero_ in alv.myynnin_vero.items() %}
+      <tr><td>Vero kotimaan myynneistä {{ k | prosentti }}</td><td class="raportti__pohja">{{ alv.myynnin_veroton[k] | euro }}</td><td>{{ vero_ | euro }}</td></tr>
+      {% else %}
+      <tr><td>Vero kotimaan myynneistä</td><td>{{ alv.myynnin_vero_yhteensa | euro }}</td></tr>
+      {% endfor %}
+      <tr><td>Verokauden vähennettävä vero</td>{% if alv.myynnin_vero %}<td></td>{% endif %}<td>{{ alv.vahennettava_vero | euro }}</td></tr>
+      <tr><td>0-verokannan alainen liikevaihto</td>{% if alv.myynnin_vero %}<td></td>{% endif %}<td>{{ alv.nollaverokannan_liikevaihto | euro }}</td></tr>
+      {% if alv.kaannetty_myynti %}<tr><td>Rakentamispalvelun ja metalliromun myynnit (käännetty verovelvollisuus)</td>{% if alv.myynnin_vero %}<td></td>{% endif %}<td>{{ alv.kaannetty_myynti | euro }}</td></tr>{% endif %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>{{ "Palautukseen oikeuttava vero" if alv.maksettava < 0 else "Maksettava vero" }}</td>{% if alv.myynnin_vero %}<td></td>{% endif %}
+        <td class="raportti__tulos">{{ (-alv.maksettava if alv.maksettava < 0 else alv.maksettava) | euro }}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <details class="raportti__erittely">
+    <summary>Näytä kauden {{ alv.tositteita }} {{ "tosite" if alv.tositteita == 1 else "tositetta" }} ›</summary>
+    <table class="erittely raportti__taulukko">
+      <thead><tr><th scope="col">Tosite</th><th scope="col">Maksupäivä</th><th scope="col">Vastapuoli</th><th scope="col">ALV</th></tr></thead>
+      <tbody>
+        {% for t in alv.tositteet %}
+        <tr><td><a href="/tositteet/{{ t.id }}">{{ t.numero }}</a></td><td>{{ t.maksupvm | pvm }}</td>
+          <td class="teksti">{{ t.vastapuoli }}</td><td>{{ (t.summat.alv if t.tyyppi == "myynti" else -t.summat.alv) | euro }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="huomautus">Myynnin ALV plusmerkkisenä, ostojen ALV miinusmerkkisenä ennen vähennysrajoituksia
+      (edustus, henkilöauto, liiketoiminnan osuus).</p>
+  </details>
+  {% if ilmoitettava and alv.kausi.paattynyt %}
+  <form method="post" action="/raportit/alv/ilmoitettu" class="rivilomake raportti__ilmoitettu">
+    <input type="hidden" name="vuosi" value="{{ alv.kausi.vuosi }}">
+    <input type="hidden" name="kausi" value="{{ alv.kausi.kuukausi or 'vuosi' }}">
+    <input type="hidden" name="tarkiste" value="{{ tarkiste }}">
+    {% if ilmoitettu and not poikkeamat %}
+    <p class="merkki merkki--ok">{% if ilmoitettu.lahde == "tuonti" %}Ilmoitettu aiemmassa palvelussa (merkitty tuonnissa {{ ilmoitettu.aika | aikaleima }}){% else %}Ilmoitettu {{ ilmoitettu.aika | aikaleima }}{% endif %}</p>
+    {% if ilmoitettu.oikaisuja %}<span class="huomautus">Alun perin ilmoitettu {{ ilmoitettu.ensimmainen_aika | aikaleima }}, oikaistu {{ ilmoitettu.oikaisuja }} {{ "kerran" if ilmoitettu.oikaisuja == 1 else "kertaa" }}.</span>{% endif %}
+    {% elif ilmoitettu %}
+    <label class="valintaruutu">
+      <input type="checkbox" name="oikaisu_tehty" value="1" required>
+      Olen tehnyt oikaisun OmaVerossa
+    </label>
+    <button type="submit" class="painike painike--toissijainen">Merkitse oikaisu ilmoitetuksi</button>
+    {% else %}
+    <button type="submit" class="painike painike--toissijainen">Merkitse ilmoitetuksi</button>
+    <span class="huomautus">Kun olet antanut kauden ilmoituksen OmaVerossa. Sovellus tallentaa luvut ja varoittaa, jos ne myöhemmin muuttuvat.</span>
+    {% endif %}
+  </form>
+  {% endif %}
+  <p class="huomautus">Kenttien nimet perustuvat Verohallinnon ohjeisiin: tarkista ne OmaVerosta ilmoitusta tehdessä.
+    Sovellus laskee ALV:n maksuperusteisesti: varmista, että sinulla on maksuperusteinen ALV OmaVerossa.</p>
+  {% else %}
+  <p class="tyhja">Ei maksettuja tositteita kaudella. Jos kaudelta on ilmoitettavaa, merkitse tositteet maksetuiksi
+    Tositteet-sivulla. Ilman myyntejä ja ostoja kaudelta annetaan OmaVerossa "ei toimintaa" -ilmoitus.</p>
+  {% endif %}
+</section>
+
+{# --- Veroilmoitus ---------------------------------------------------------------------- #}
+<section class="osio" aria-labelledby="vero-otsikko">
+  <div class="osio__otsikko">
+    <h2 id="vero-otsikko">Elinkeinotoiminnan veroilmoitus {{ vuosi }}</h2>
+    <span class="huomautus">Lomake 5, OmaVero</span>
+  </div>
+  {% if vuosi >= kuluva %}<p class="huomautus">Vuosi {{ vuosi }} on vielä kesken. Ilmoitus tehdään seuraavana keväänä.</p>{% endif %}
+  {% if vero.maksamattomia %}<p class="ilmoitus ilmoitus--neutraali">{{ vero.maksamattomia }} {{ "tosite" if vero.maksamattomia == 1 else "tositetta" }} vuoden {{ vuosi }} päivämäärällä on maksamatta, eikä niitä ole luvuissa.</p>{% endif %}
+  {% if vero.tuntemattomat_lajit %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Kululajit {{ vero.tuntemattomat_lajit | join(", ") }} on laskettu kohtaan
+    Muut tuotot tai Muut vähennyskelpoiset kulut. Tarkista, kuuluvatko ne sinne.</p>{% endif %}
+  <p class="huomautus">Summat ilman ALV:tä. Kulut, joiden ALV:tä ei saa vähentää (edustus, henkilöauto), ovat mukana verollisina.
+    Kohtien nimet perustuvat vero.fi:n ohjeeseen: tarkista ne OmaVerosta.</p>
+
+  <table class="erittely raportti__taulukko">
+    <thead><tr><th scope="col">Tuotot</th><th scope="col">Euroa</th></tr></thead>
+    <tbody>
+      {% for kohta, summa in vero.tuotot.items() %}
+      <tr><td>{{ kohta }}</td><td>{{ summa | euro }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <thead><tr><th scope="col">Kulut</th><th scope="col">Euroa</th></tr></thead>
+    <tbody>
+      {% for kohta, summa in vero.kulut.items() %}
+      <tr><td>{{ kohta }}{% if kohta == "Edustuskulut" %}<span class="raportti__selite">Koko summa. Tuloverotuksessa vähennyskelpoista on 50 %.</span>{% endif %}</td><td>{{ summa | euro }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td>Tulos ennen lisävähennyksiä</td><td class="raportti__tulos">{{ vero.tulos | euro }}</td></tr>
+    </tfoot>
+  </table>
+
+  <h3 class="raportti__alaotsikko">Auto (lisävähennys)</h3>
+  <table class="erittely raportti__taulukko">
+    <tbody>
+      <tr><td>Kaikki verovuoden kilometrit</td>
+        <td>{% if vero.auton_km is not none %}{{ vero.auton_km | km }}{% else %}<a href="/km?vuosi={{ vuosi }}#mittari-otsikko">Kirjaa mittarilukemat ›</a>{% endif %}</td></tr>
+      <tr><td><a class="raportti__linkki" href="/km?vuosi={{ vuosi }}">Elinkeinotoiminnan ajojen kilometrit ›</a></td><td>{{ vero.liikeajojen_km | km }}</td></tr>
+      <tr><td>Kirjanpidossa vähennetyt autokulut</td><td>{{ vero.autokulut | euro }}</td></tr>
+      {% if vero.lisavahennys_enintaan is not none %}
+      <tr><td>Lisävähennys enintään<span class="raportti__selite">Arvio: kilometrit × {{ vero.km_hinta | euro }} − autokulut.</span></td><td>{{ vero.lisavahennys_enintaan | euro }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  {% if vero.km_hinta is not none and not vero.km_hinta_omalta_vuodelta %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Vuoden {{ vuosi }} km-hintaa ei ole asetuksissa,
+    joten arvio käyttää edellisen vuoden hintaa {{ vero.km_hinta | euro }}/km. Tarkista vuoden hinta vero.fi:stä.</p>{% endif %}
+  <p class="huomautus">OmaVeroon ilmoitetaan kilometrit, ja OmaVero laskee lisävähennyksen. Jos auton kuluja on kirjattu
+    muuhun lajiin kuin Henkilöauton kulut, arvio on liian suuri. Se koskee yksityistalouteen
+    kuuluvaa autoa (liikeajoja enintään puolet).</p>
+
+  <h3 class="raportti__alaotsikko">Päivärahat</h3>
+  <table class="erittely raportti__taulukko">
+    <tbody>
+      <tr><td><a class="raportti__linkki" href="/km?vuosi={{ vuosi }}#ajot-otsikko">Päivärahat (kotimaa) ›</a></td>
+        <td>{{ vero.kokopaivarahat }} kpl{% if vero.paivaraha_hinnat %} × {{ vero.paivaraha_hinnat.koko | euro }}{% endif %}</td></tr>
+      <tr><td>Osapäivärahat (kotimaa)</td>
+        <td>{{ vero.osapaivarahat }} kpl{% if vero.paivaraha_hinnat %} × {{ vero.paivaraha_hinnat.osa | euro }}{% endif %}</td></tr>
+    </tbody>
+    {% if vero.paivarahat_euroa is not none %}
+    <tfoot><tr><td>Päivärahat yhteensä</td><td>{{ vero.paivarahat_euroa | euro }}</td></tr></tfoot>
+    {% endif %}
+  </table>
+  {% if (vero.kokopaivarahat or vero.osapaivarahat) and vero.paivaraha_hinnat is none %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Vuodelle {{ vuosi }} ei ole päivärahojen
+    euromääriä asetuksissa, joten summaa ei voi laskea.</p>
+  {% elif (vero.kokopaivarahat or vero.osapaivarahat) and not vero.paivaraha_hinnat_omalta_vuodelta %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Vuoden {{ vuosi }}
+    päivärahojen euromääriä ei ole asetuksissa, joten summa käyttää edellisen vuoden määriä. Tarkista vuoden määrät vero.fi:stä.</p>{% endif %}
+  {% if vero.paivarahavaroitukset %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Km-päiväkirjassa on
+    {{ vero.paivarahavaroitukset }} {{ "päivä" if vero.paivarahavaroitukset == 1 else "päivää" }}, joiden päivärahamerkintä ei näytä sopivan
+    ajoihin (matkan kesto tai matkavuorokaudet). <a href="/km?vuosi={{ vuosi }}#ajot-otsikko">Tarkista km-päiväkirjasta</a> ennen veroilmoitusta.</p>{% endif %}
+  <p class="huomautus">Päivärahat merkitään km-päiväkirjaan, eivätkä ne ole tositteita: ne eivät sisälly yllä oleviin kuluihin
+    eivätkä tulokseen. Tarkista OmaVerosta, mihin kohtaan matkakulut ja päivärahat ilmoitetaan.</p>
+  {% if (vero.kokopaivarahat or vero.osapaivarahat) and vero.menolajeittain.get("Matkakulut") %}<p class="ilmoitus ilmoitus--varoitus" role="alert">Vuodelle {{ vuosi }}
+    on kirjattu myös Matkakulut-tositteita ({{ vero.menolajeittain["Matkakulut"] | euro }}). Varmista, ettei niissä ole samoja päivärahoja,
+    jotta niitä ei vähennetä kahdesti.</p>{% endif %}
+  <p class="huomautus">YEL-maksut ovat kohdassa Palkka- ja henkilöstökulut, koska ne kirjataan yrityksen kuluiksi.
+    Älä vähennä niitä toista kertaa henkilökohtaisella veroilmoituksella.</p>
+
+  {% if vero.tulolajeittain or vero.menolajeittain %}
+  <details class="raportti__erittely">
+    <summary>Näytä erittely lajeittain ›</summary>
+    <table class="erittely raportti__taulukko">
+      {% if vero.tulolajeittain %}
+      <thead><tr><th scope="col">Tulot</th><th scope="col">Euroa</th></tr></thead>
+      <tbody>{% for laji, summa in vero.tulolajeittain.items() %}<tr><td>{{ laji }}</td><td>{{ summa | euro }}</td></tr>{% endfor %}</tbody>
+      {% endif %}
+      {% if vero.menolajeittain %}
+      <thead><tr><th scope="col">Kulut</th><th scope="col">Euroa</th></tr></thead>
+      <tbody>{% for laji, summa in vero.menolajeittain.items() %}<tr><td>{{ laji }}</td><td>{{ summa | euro }}</td></tr>{% endfor %}</tbody>
+      {% endif %}
+    </table>
+  </details>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

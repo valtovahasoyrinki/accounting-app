@@ -1,0 +1,26 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-13",
+  "vastapuoli": "Ruokakauppa Testikori",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Ruoka ja toimistotarvikkeet",
+  "kululaji_ehdotus": "Muut kulut",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "18.80",
+      "alv_euro": "4.80",
+      "verollinen": "23.60"
+    },
+    {
+      "alv_prosentti": "13.5",
+      "veroton": "31.31",
+      "alv_euro": "4.23",
+      "verollinen": "35.54"
+    }
+  ],
+  "loppusumma": "59.14",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

@@ -1,0 +1,325 @@
+{% extends "pohja.html" %}
+{% block otsikko %}Km-päiväkirja{% endblock %}
+{% macro virhe(nimi) %}{% if virheet[nimi] %}<p class="kentta__virhe" id="virhe-{{ nimi }}">{{ virheet[nimi] }}</p>{% endif %}{% endmacro %}
+{% macro invalid(nimi) %}{% if virheet[nimi] %}aria-invalid="true" aria-describedby="virhe-{{ nimi }}"{% endif %}{% endmacro %}
+{% set a = arvot %}
+{% macro fokus_jos(nimi) %}{% if fokus == nimi %}autofocus{% endif %}{% endmacro %}
+{% block sisalto %}
+<div class="otsikkorivi">
+  <h1 class="sivuotsikko">Km-päiväkirja</h1>
+  <nav class="vuosivalinta" aria-label="Valitse vuosi">
+    {% for v in vuodet %}
+    <a href="/km?vuosi={{ v }}" {% if v == vuosi.vuosi %}aria-current="page"{% endif %}>{{ v }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+{% if ilmoitus %}<p class="ilmoitus" role="status">{{ ilmoitus }}</p>{% endif %}
+{% set yleisvirhe = virheet.matka or virheet.mittari or virheet.paivaraha or virheet.kopioi %}
+{% if yleisvirhe %}<p class="ilmoitus ilmoitus--virhe" role="alert">{{ yleisvirhe }}</p>{% endif %}
+
+<section class="tunnusluvut tunnusluvut--4" aria-label="Vuoden {{ vuosi.vuosi }} ajot">
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Kilometrit {{ vuosi.vuosi }}</p>
+    <p class="tunnusluku__arvo">{{ vuosi.km | km }}</p>
+    <p class="tunnusluku__lisa">{{ vuosi.matkat | length }} {{ "ajo" if vuosi.matkat | length == 1 else "ajoa" }}</p>
+  </div>
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Laskennallinen km-korvaus {{ vuosi.vuosi }}</p>
+    {% if vuosi.korvaus is not none %}
+    <p class="tunnusluku__arvo">{{ vuosi.korvaus | euro }}</p>
+    <p class="tunnusluku__lisa">kilometrit × {{ vuosi.hinta | euro }}/km · ei makseta kenellekään{% if not vuosi.hinta_omalta_vuodelta %} · vuoden {{ vuosi.vuosi }} hinta puuttuu, käytetty edellistä{% endif %}</p>
+    {% else %}
+    <p class="tunnusluku__arvo">–</p>
+    <p class="tunnusluku__lisa">Vuodelle ei ole km-hintaa</p>
+    {% endif %}
+  </div>
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Päivärahat {{ vuosi.vuosi }}</p>
+    {% if vuosi.paivarahat_euroa is not none %}
+    <p class="tunnusluku__arvo">{{ vuosi.paivarahat_euroa | euro }}</p>
+    <p class="tunnusluku__lisa">{{ vuosi.kokopaivat }} × {{ vuosi.paivaraha_hinnat.koko | euro }} + {{ vuosi.osapaivat }} × {{ vuosi.paivaraha_hinnat.osa | euro }} (osapäivä){% if not vuosi.paivaraha_hinnat_omalta_vuodelta %} · vuoden {{ vuosi.vuosi }} määrät puuttuvat, käytetty edellistä{% endif %}</p>
+    {% else %}
+    <p class="tunnusluku__arvo">–</p>
+    <p class="tunnusluku__lisa">{{ vuosi.kokopaivat }} päivärahaa, {{ vuosi.osapaivat }} osapäivärahaa · vuodelle ei ole euromääriä</p>
+    {% endif %}
+  </div>
+  <div class="tunnusluku">
+    <p class="tunnusluku__selite">Liikeajojen osuus</p>
+    {% if vuosi.liikeosuus is not none %}
+    <p class="tunnusluku__arvo">{{ vuosi.liikeosuus | prosentti }}</p>
+    <p class="tunnusluku__lisa">auton kaikista ajoista ({{ vuosi.auton_km | km }}) · raja 50 %</p>
+    {% else %}
+    <p class="tunnusluku__arvo">–</p>
+    <p class="tunnusluku__lisa"><a href="#mittari-otsikko">Kirjaa auton mittarilukemat</a></p>
+    {% endif %}
+  </div>
+</section>
+<p class="huomautus">Ajot eivät ole tositteita eivätkä näy etusivun menoissa. Vuoden kilometrit näkyvät
+  <a href="/raportit?vuosi={{ vuosi.vuosi }}">Raportit</a>-sivulla veroilmoitusta varten. Ennen kuin käytät lukua, tarkista
+  <a href="https://vero.fi/yritykset-ja-yhteisot/verot-ja-maksut/liikkeen-tai-ammatinharjoittaja/vahennykset/ajoneuvojen_kulut/" target="_blank" rel="noopener">vero.fi:stä</a>:
+  vähentääkö toiminimi kilometrit tällä hinnalla vai auton todelliset kulut.
+  Liikeajojen osuus kertoo, kuuluuko auto yksityiskäyttöön (enintään 50 %) vai yrityksen varoihin.</p>
+{% if vuosi.mittarit_ristiriidassa %}
+<p class="ilmoitus ilmoitus--virhe" role="alert">Liikeajoja on kirjattu enemmän kuin auto on mittarilukemien mukaan
+  ajanut vuonna {{ vuosi.vuosi }}. Tarkista mittarilukemat ja ajot.</p>
+{% elif vuosi.yli_puolet %}
+<p class="ilmoitus ilmoitus--varoitus" role="alert"><strong>Liikeajoja on yli puolet auton ajoista.</strong>
+  Silloin auto voi kuulua elinkeinotoiminnan varoihin, ja vähennys tehdään toisin kuin kilometreinä.
+  Tarkista asia vero.fi:stä ennen veroilmoitusta.</p>
+{% endif %}
+
+{% if muokattava and vuosi.lukittu %}
+<section class="osio" aria-labelledby="ajo-otsikko">
+  <h2 id="ajo-otsikko">Ajo {{ muokattava.pvm | pvm }}</h2>
+  <p class="huomautus lukittu-huomautus">Vuosi {{ vuosi.vuosi }} on lukittu, joten ajoa ei voi muuttaa eikä poistaa.</p>
+  <dl class="tiedot">
+    <div><dt>Reitti</dt><dd>{{ muokattava.reitti }}</dd></div>
+    <div><dt>Kilometrit</dt><dd>{{ muokattava.km | km }}</dd></div>
+    <div><dt>Tarkoitus</dt><dd>{{ muokattava.tarkoitus }}</dd></div>
+    {% if muokattava.ajoneuvo %}<div><dt>Ajoneuvo</dt><dd>{{ muokattava.ajoneuvo }}</dd></div>{% endif %}
+    {% if muokattava.lahto_aika or muokattava.paluu_aika %}<div><dt>Kellonajat</dt><dd>{{ muokattava.lahto_aika or "–" }} – {{ muokattava.paluu_aika or "–" }}</dd></div>{% endif %}
+    {% if muokattava.mittari_alku is not none %}<div><dt>Mittarilukemat</dt><dd>{{ muokattava.mittari_alku | km }} – {{ muokattava.mittari_loppu | km }}</dd></div>{% endif %}
+  </dl>
+  <p class="linkkirivi"><a href="/km?vuosi={{ vuosi.vuosi }}">‹ Ajot {{ vuosi.vuosi }}</a></p>
+</section>
+{% elif vuosi.lukittu and not virheet %}
+<p class="huomautus lukittu-huomautus">Vuosi {{ vuosi.vuosi }} on lukittu. Sen ajoja ei voi lisätä, muuttaa eikä poistaa.</p>
+{% else %}
+<section class="osio" aria-labelledby="ajo-otsikko">
+  <h2 id="ajo-otsikko">{{ "Muokkaa ajoa" if muokattava else "Uusi ajo" }}</h2>
+  {% if virheet and not yleisvirhe %}<p class="ilmoitus ilmoitus--virhe" role="alert">Ajoa ei tallennettu. Korjaa merkityt kohdat.</p>
+  {% elif tuplat %}<div class="ilmoitus ilmoitus--varoitus" role="alert">
+    <p>Tämä voi olla kahdesti kirjattu ajo. Samana päivänä samaan kohteeseen tai päällekkäisillä mittarilukemilla on jo
+      {% for t in tuplat %}<a href="/km/{{ t.id }}">ajo {{ t.pvm | pvm }} {{ t.reitti }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+    <p>Jos tämä on eri ajo, valitse ”Tallenna silti”.</p>
+  </div>{% endif %}
+  <form method="post" action="{{ '/km/' ~ muokattava.id if muokattava else '/km' }}" class="lomake km-lomake" novalidate>
+    <div class="ruudukko">
+      <label class="kentta">
+        <span class="kentta__nimi">Päivämäärä</span>
+        <input type="date" name="pvm" value="{{ a.pvm }}" max="{{ tanaan }}" required {{ fokus_jos("pvm") }} {{ invalid("pvm") }}>
+        {{ virhe("pvm") }}
+      </label>
+      <label class="kentta">
+        <span class="kentta__nimi">Ajoneuvo <span class="valinnainen">(valinnainen)</span></span>
+        <input type="text" name="ajoneuvo" value="{{ a.ajoneuvo }}" list="ajoneuvot" placeholder="esim. Oma auto" {{ fokus_jos("ajoneuvo") }} {{ invalid("ajoneuvo") }}>
+        <datalist id="ajoneuvot">{% for n in ajoneuvot %}<option value="{{ n }}">{% endfor %}</datalist>
+        {{ virhe("ajoneuvo") }}
+      </label>
+      <label class="kentta">
+        <span class="kentta__nimi">Lähtö</span>
+        <input type="text" name="lahto" value="{{ a.lahto }}" required placeholder="esim. Espoo" {{ fokus_jos("lahto") }} {{ invalid("lahto") }}>
+        {{ virhe("lahto") }}
+      </label>
+      <label class="kentta">
+        <span class="kentta__nimi">Kohde</span>
+        <input type="text" name="kohde" value="{{ a.kohde }}" required placeholder="esim. Tampere, Hämeenkatu 1" {{ fokus_jos("kohde") }} {{ invalid("kohde") }}>
+        {{ virhe("kohde") }}
+      </label>
+      <label class="kentta">
+        <span class="kentta__nimi">Km yhteen suuntaan</span>
+        <input type="text" name="km" value="{{ a.km }}" inputmode="decimal" class="numero" placeholder="0" {{ fokus_jos("km") }} {{ invalid("km") }}>
+        <span class="kentta__ohje">Voi jättää tyhjäksi, jos kirjoitat mittarilukemat.</span>
+        {{ virhe("km") }}
+      </label>
+      <label class="valintaruutu km-lomake__menopaluu">
+        <input type="checkbox" name="meno_paluu" value="1" {% if a.meno_paluu %}checked{% endif %}>
+        Meno-paluu (kilometrit kahdesti)
+      </label>
+      <label class="kentta ruudukko__leveä">
+        <span class="kentta__nimi">Tarkoitus</span>
+        <input type="text" name="tarkoitus" value="{{ a.tarkoitus }}" required placeholder="esim. Asiakastapaaminen, Rakennus Testinen Oy" {{ fokus_jos("tarkoitus") }} {{ invalid("tarkoitus") }}>
+        <span class="kentta__ohje">Kirjaa vain toiminimen liikeajot. Matka kotoa vakituiseen työpaikkaan ei ole liikeajo.</span>
+        {{ virhe("tarkoitus") }}
+      </label>
+    </div>
+
+    {% set lisat = a.lahto_aika or a.paluu_aika or a.mittari_alku or a.mittari_loppu or virheet.lahto_aika or virheet.paluu_aika or virheet.mittari_alku or virheet.mittari_loppu %}
+    <details class="km-lomake__lisat" {% if lisat %}open{% endif %}>
+      <summary>Kellonajat ja mittarilukemat <span class="valinnainen">(valinnainen)</span></summary>
+      <p class="kentta__ohje">vero.fi:n ohjeen mukaan ajopäiväkirjaan merkitään myös kellonajat ja mittarilukemat.
+        Täällä ne ovat valinnaisia. Jos kirjoitat molemmat mittarilukemat, kilometrit lasketaan niistä.</p>
+      <div class="ruudukko">
+        <label class="kentta">
+          <span class="kentta__nimi">Lähtöaika</span>
+          <input type="time" name="lahto_aika" value="{{ a.lahto_aika }}" {{ fokus_jos("lahto_aika") }} {{ invalid("lahto_aika") }}>
+          {{ virhe("lahto_aika") }}
+        </label>
+        <label class="kentta">
+          <span class="kentta__nimi">Paluuaika</span>
+          <input type="time" name="paluu_aika" value="{{ a.paluu_aika }}" {{ fokus_jos("paluu_aika") }} {{ invalid("paluu_aika") }}>
+          {{ virhe("paluu_aika") }}
+        </label>
+        <label class="kentta">
+          <span class="kentta__nimi">Mittarilukema lähtiessä</span>
+          <input type="text" name="mittari_alku" value="{{ a.mittari_alku }}" inputmode="numeric" class="numero" {{ fokus_jos("mittari_alku") }} {{ invalid("mittari_alku") }}>
+          {{ virhe("mittari_alku") }}
+        </label>
+        <label class="kentta">
+          <span class="kentta__nimi">Mittarilukema lopussa</span>
+          <input type="text" name="mittari_loppu" value="{{ a.mittari_loppu }}" inputmode="numeric" class="numero" {{ fokus_jos("mittari_loppu") }} {{ invalid("mittari_loppu") }}>
+          {{ virhe("mittari_loppu") }}
+        </label>
+      </div>
+    </details>
+
+    <div class="toiminnot">
+      {% if tuplat %}
+      <button type="submit" class="painike painike--paa" name="tallenna_silti" value="1">Tallenna silti</button>
+      {% else %}
+      <button type="submit" class="painike painike--paa">{{ "Tallenna muutokset" if muokattava else "Tallenna ajo" }}</button>
+      {% endif %}
+      {% if muokattava %}<a class="painike painike--teksti" href="/km?vuosi={{ muokattava.pvm.year }}">Peruuta</a>{% endif %}
+    </div>
+  </form>
+
+  {% if muokattava %}
+  <details class="mitatointi">
+    <summary class="painike painike--toissijainen">Poista ajo</summary>
+    <form method="post" action="/km/{{ muokattava.id }}/poista" class="mitatointi__lomake">
+      <p>Ajo poistetaan päiväkirjasta. Poista vain virheellinen tai kahdesti kirjattu ajo.</p>
+      <div class="toiminnot toiminnot--tiivis">
+        <button type="submit" class="painike painike--vaarallinen">Poista ajo</button>
+        <button type="button" class="painike painike--teksti" data-sulje-details>Peruuta</button>
+      </div>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if not muokattava %}
+<section class="osio" aria-labelledby="ajot-otsikko">
+  <div class="osio__otsikko">
+    <h2 id="ajot-otsikko">Ajot ja päivärahat {{ vuosi.vuosi }}</h2>
+    {% if vuosi.matkat %}<span class="osio__summa">{{ vuosi.km | km }}</span>{% endif %}
+  </div>
+  {% set paivat = vuosi.paivat %}
+  {% if paivat %}
+  <p class="huomautus">Merkitse päivälle päiväraha tai osapäiväraha, jos sen ehdot täyttyvät. Päätät itse.
+    Ehdot ovat Verohallinnon päätöksessä verovapaista matkakustannusten korvauksista: osapäiväraha yli 6 tunnin
+    ja päiväraha yli 10 tunnin matkalta, kun kohde on yli 15 km kotoa ja varsinaiselta työpaikalta. Yli vuorokauden matkalla
+    päiväraha lasketaan matkavuorokausittain (24 h lähdöstä), ei kalenteripäivittäin. Sovellus laskee matkan keston
+    kellonajoista ja huomauttaa, jos merkintä ei näytä sopivan siihen. Jos matkalla sai ilmaisen aterian, päiväraha voi
+    puolittua. Tarkista ehdot vero.fi:stä.</p>
+  {% endif %}
+  {% if not vuosi.lukittu %}
+  <details class="km-lisatoiminto" id="paivaraha-ilman-ajoa" {% if avaa_paivarahalomake %}open{% endif %}>
+    <summary>Päiväraha ilman autoajoa</summary>
+    <form method="post" action="/km/paivaraha" class="lomake km-lisatoiminto__lomake">
+      <input type="hidden" name="selite_mukana" value="1">
+      <p class="kentta__ohje">Esimerkiksi junalla tai lentäen tehty työmatka. Selite on pakollinen, jos päivällä ei ole ajoja:
+        siitä näkyy päivärahan peruste.</p>
+      <div class="ruudukko">
+        <label class="kentta">
+          <span class="kentta__nimi">Päivämäärä</span>
+          <input type="date" name="pvm" value="{{ paivaraha_arvot.pvm }}" max="{{ tanaan }}" required>
+        </label>
+        <fieldset class="kentta km-lisatoiminto__laji">
+          <legend class="kentta__nimi">Päiväraha</legend>
+          {% for laji, nimi in PAIVARAHALAJIT.items() %}
+          <label class="valintaruutu"><input type="radio" name="laji" value="{{ laji }}" {% if paivaraha_arvot.laji == laji %}checked{% endif %}>
+            {{ nimi }}{% if vuosi.paivaraha_hinnat %} {{ vuosi.paivaraha_hinnat[laji] | euro }}{% endif %}</label>
+          {% endfor %}
+        </fieldset>
+        <label class="kentta ruudukko__leveä">
+          <span class="kentta__nimi">Selite</span>
+          <input type="text" name="selite" value="{{ paivaraha_arvot.selite }}" maxlength="300"
+                 placeholder="esim. Junalla Tampereelle, työmaakatselmus Rakennus Testinen Oy, klo 7.00–18.30">
+          <span class="kentta__ohje">Kohde, tarkoitus, kulkuneuvo ja kellonajat.</span>
+        </label>
+      </div>
+      <div class="toiminnot toiminnot--tiivis">
+        <button type="submit" class="painike painike--toissijainen">Tallenna päiväraha</button>
+      </div>
+    </form>
+  </details>
+  {% endif %}
+  {% if paivat %}
+  <ol class="kmpaivat">
+    {% for paiva in paivat %}
+    <li class="kmpaiva" id="paiva-{{ paiva.pvm.isoformat() }}">
+      <div class="kmpaiva__otsikko">
+        <h3 class="kmpaiva__pvm">{{ paiva.pvm | viikonpaiva }} {{ paiva.pvm | pvm }}</h3>
+        <span class="kmpaiva__yhteenveto">
+          {%- if paiva.matkat %}{{ paiva.matkat | length }} {{ "ajo" if paiva.matkat | length == 1 else "ajoa" }} · {{ paiva.km | km }}{% else %}ei ajoja{% endif -%}
+          {%- if paiva.kesto is not none %} · {{ paiva.alku }}–{{ paiva.loppu }} ({{ paiva.kesto | kesto }}){% endif -%}
+        </span>
+        {% if vuosi.lukittu %}
+        {% if paiva.paivaraha %}<span class="merkki">{{ PAIVARAHALAJIT[paiva.paivaraha] }}</span>{% endif %}
+        {% else %}
+        <form method="post" action="/km/paivaraha" class="paivaraha-valinta" aria-label="Päiväraha {{ paiva.pvm | pvm }}">
+          <input type="hidden" name="pvm" value="{{ paiva.pvm.isoformat() }}">
+          {% for laji, nimi in PAIVARAHALAJIT.items() %}
+          {% set valittu = paiva.paivaraha == laji %}
+          <button type="submit" name="laji" value="{{ '' if valittu else laji }}" class="paivaraha-valinta__nappi" aria-pressed="{{ 'true' if valittu else 'false' }}"
+            title="{{ 'Poista ' ~ nimi | lower if valittu else 'Merkitse ' ~ nimi | lower }}">
+            <span class="paivaraha-valinta__ruutu" aria-hidden="true">{% if valittu %}✓{% endif %}</span>{{ nimi }}{% if vuosi.paivaraha_hinnat %} {{ vuosi.paivaraha_hinnat[laji] | euro }}{% endif %}
+          </button>
+          {% endfor %}
+        </form>
+        {% endif %}
+      </div>
+      {% if paiva.selite %}<p class="kmpaiva__selite">{{ paiva.selite }}</p>{% endif %}
+      {% if paiva.huomautus %}<p class="kmpaiva__huomautus{% if paiva.varoitus %} kmpaiva__huomautus--varoitus{% endif %}">{{ paiva.huomautus }}</p>{% endif %}
+      {% if paiva.matkat %}
+      <ul class="lista">
+        {% for m in paiva.matkat | reverse %}
+        <li>
+          <a class="listarivi listarivi--km" href="/km/{{ m.id }}">
+            <span class="listarivi__pvm">{% if m.lahto_aika or m.paluu_aika %}{{ m.lahto_aika or "–" }}–{{ m.paluu_aika or "–" }}{% endif %}</span>
+            <span class="listarivi__nimi">
+              <span class="listarivi__vastapuoli">{{ m.reitti }}</span>
+              <span class="listarivi__kuvaus">{{ m.tarkoitus }}</span>
+            </span>
+            <span class="listarivi__summa">{{ m.km | km }}</span>
+            <span class="listarivi__nuoli" aria-hidden="true">›</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if not vuosi.lukittu %}
+      <details class="kmpaiva__kopioi">
+        <summary>Kopioi päivän ajot toiselle päivälle</summary>
+        <form method="post" action="/km/kopioi" class="rivilomake">
+          <input type="hidden" name="lahde" value="{{ paiva.pvm.isoformat() }}">
+          <label class="kentta">
+            <span class="kentta__nimi">Päivälle</span>
+            <input type="date" name="pvm" value="{{ tanaan }}" max="{{ tanaan }}" required>
+          </label>
+          <button type="submit" class="painike painike--toissijainen">Kopioi {{ paiva.matkat | length }} {{ "ajo" if paiva.matkat | length == 1 else "ajoa" }}</button>
+        </form>
+      </details>
+      {% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="tyhja">Ei ajoja vuodelta {{ vuosi.vuosi }}. Kirjaa ajo yllä olevalla lomakkeella.</p>
+  {% endif %}
+</section>
+
+<section class="osio" aria-labelledby="mittari-otsikko">
+  <h2 id="mittari-otsikko">Auton mittarilukemat {{ vuosi.vuosi }}</h2>
+  <p class="huomautus">Auton kaikki ajot vuoden aikana (myös yksityisajot). Niistä nähdään, kuinka suuri osa
+    ajoista on liikeajoja. Kirjaa lukema vuoden alussa ja lopussa.</p>
+  {% if vuosi.lukittu %}
+  <p>Alussa {{ vuosi.mittari_alku | km if vuosi.mittari_alku is not none else "–" }} · lopussa {{ vuosi.mittari_loppu | km if vuosi.mittari_loppu is not none else "–" }}</p>
+  {% else %}
+  <form method="post" action="/km/mittarit/{{ vuosi.vuosi }}" class="rivilomake">
+    <label class="kentta">
+      <span class="kentta__nimi">Vuoden alussa</span>
+      <input type="text" name="alku" value="{{ mittarit.alku }}" inputmode="numeric" class="numero">
+    </label>
+    <label class="kentta">
+      <span class="kentta__nimi">Vuoden lopussa</span>
+      <input type="text" name="loppu" value="{{ mittarit.loppu }}" inputmode="numeric" class="numero">
+    </label>
+    <button type="submit" class="painike painike--toissijainen">Tallenna lukemat</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,2 @@
+{% if kannat_huomautus %}<p class="kentta__virhe varoitus">{{ kannat_huomautus }}</p>{% endif %}
+{% for rivi in lomake.rivit %}{% include "_rivi.html" %}{% endfor %}

@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-09-12",
+  "vastapuoli": "Rautamaailma Testi",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Ruuvit, teippi ja pensseli",
+  "kululaji_ehdotus": "Aine- ja tarvikeostot",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "23.39",
+      "alv_euro": "5.96",
+      "verollinen": "29.35"
+    }
+  ],
+  "loppusumma": "29.35",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

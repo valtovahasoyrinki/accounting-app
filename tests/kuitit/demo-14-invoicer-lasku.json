@@ -1,0 +1,22 @@
+{
+  "tyyppi": "myynti",
+  "pvm": "2026-10-22",
+  "vastapuoli": "Rakennus Testinen Oy",
+  "y_tunnus": null,
+  "laskunumero": "1008",
+  "erapaiva": "2026-11-05",
+  "hyvitettava_laskunumero": null,
+  "kuvaus": "Myyntityö ja matkakulut lokakuu",
+  "kululaji_ehdotus": null,
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "930.00",
+      "alv_euro": "237.15",
+      "verollinen": "1167.15"
+    }
+  ],
+  "loppusumma": "1167.15",
+  "maksutapa": "lasku",
+  "epavarmat_kentat": []
+}

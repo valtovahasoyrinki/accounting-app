@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-08",
+  "vastapuoli": "Rautamaailma Testi",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Silikoni ja pursotin",
+  "kululaji_ehdotus": "Aine- ja tarvikeostot",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "17.85",
+      "alv_euro": "4.55",
+      "verollinen": "22.40"
+    }
+  ],
+  "loppusumma": "22.40",
+  "maksutapa": "kortti",
+  "epavarmat_kentat": []
+}

@@ -1,0 +1,38 @@
+{# Erittely ALV-kannoittain ja loppusumma. Päivittyy HTMX:llä kun rivejä muokataan. #}
+{% set lasketut = lomake.lasketut %}
+<table class="erittely" aria-label="ALV-erittely">
+  <thead>
+    <tr><th scope="col">Kanta</th><th scope="col">Veroton</th><th scope="col">ALV</th><th scope="col">Yhteensä</th></tr>
+  </thead>
+  <tbody>
+    {% for r in lasketut %}
+    <tr>
+      <td>{{ r.alv_prosentti | prosentti }}</td>
+      <td>{{ r.veroton | euro }}</td>
+      <td>{{ r.alv_euro | euro }}</td>
+      <td>{{ r.verollinen | euro }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="erittely__tyhja">Kirjoita summa, niin ALV lasketaan.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if lasketut | length > 1 %}
+  <tfoot>
+    <tr>
+      <td>Yhteensä</td>
+      <td>{{ summat.veroton | euro }}</td>
+      <td>{{ summat.alv | euro }}</td>
+      <td>{{ summat.verollinen | euro }}</td>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+<div class="loppusumma">
+  <p class="loppusumma__selite">Yhteensä</p>
+  <p class="loppusumma__arvo" aria-live="polite">{{ summat.verollinen | euro }}</p>
+</div>
+{% if palkki %}<span id="palkin-summa" class="toiminnot__summa" hx-swap-oob="true">{{ summat.verollinen | euro }}</span>{% endif %}
+{% if lomake.kirjattava_kulu is not none %}
+<p class="kirjattava">Kirjataan kuluksi {{ lomake.kirjattava_kulu | euro }} · ALV-vähennys {{ lomake.kirjattava_alv | euro }}</p>
+{% endif %}
+{% if lomake.virheet.loppusumma %}<p class="kentta__virhe varoitus summavaroitus">{{ lomake.virheet.loppusumma }}</p>{% endif %}

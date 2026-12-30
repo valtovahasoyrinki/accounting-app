@@ -1,0 +1,68 @@
+{# Etusivun kuukausikaavio. Geometria: app/kaavio.py. Vihje ja nuolinäppäimet: sovellus.js. #}
+<figure class="kaavio" aria-labelledby="kaavio-otsikko">
+  <figcaption class="kaavio__otsikko">
+    <h2 id="kaavio-otsikko">Tulot ja menot kuukausittain {{ kaavio.vuosi }}</h2>
+    {% if not kaavio.tyhja %}
+    <ul class="kaavio__selitteet" aria-hidden="true">
+      <li><span class="kaavio__merkki kaavio__merkki--tulot"></span>Tulot</li>
+      <li><span class="kaavio__merkki kaavio__merkki--menot"></span>Menot</li>
+      <li><svg class="kaavio__merkki-tulos" viewBox="0 0 22 10" width="22" height="10"><path d="M1 5H21"/><circle cx="11" cy="5" r="3.25"/></svg>Tulos</li>
+    </ul>
+    {% endif %}
+  </figcaption>
+  {% if kaavio.tyhja %}
+  <p class="tyhja">Vuodelta {{ kaavio.vuosi }} ei ole maksettuja tositteita.</p>
+  {% else %}
+  {% set valittu_kk = kaavio.kuukaudet[kuukausi.kuukausi - 1] if kuukausi else None %}
+  {% set ensimmainen = (valittu_kk if valittu_kk and not valittu_kk.tuleva else None) or (kaavio.kuukaudet | selectattr("kuluva") | first) or (kaavio.kuukaudet | rejectattr("tuleva") | list | last) %}
+  <div class="kaavio__alue" data-kaavio data-vuosi="{{ kaavio.vuosi }}">
+    <svg viewBox="0 0 {{ kaavio.leveys }} {{ kaavio.korkeus }}" role="group"
+         aria-label="Pylväskaavio. Siirry kuukaudesta toiseen nuolinäppäimillä, Enter näyttää kuukauden tositteet.">
+      {% for v in kaavio.viivat %}
+      <line class="kaavio__viiva" x1="{{ kaavio.vasen }}" x2="{{ kaavio.oikea_reuna }}" y1="{{ v.y }}" y2="{{ v.y }}"/>
+      {% endfor %}
+      {% for k in kaavio.kuukaudet %}
+      <g class="kaavio__kk{% if k.kuluva %} kaavio__kk--kuluva{% endif %}{% if k.tuleva %} kaavio__kk--tuleva{% endif %}{% if kuukausi and kuukausi.kuukausi == k.nro %} kaavio__kk--valittu{% endif %}"
+         {% if not k.tuleva %}tabindex="{{ 0 if k == ensimmainen else -1 }}" role="button" aria-label="{{ k.kuvaus }}. Näytä tositteet."
+         aria-expanded="{{ 'true' if kuukausi and kuukausi.kuukausi == k.nro else 'false' }}" aria-controls="kuukausi"
+         data-kk="{{ k.nro }}" data-nimi="{{ k.pitka_nimi }} {{ kaavio.vuosi }}{% if k.kuluva %} (kesken){% endif %}"
+         data-tulot="{{ k.tulot | euro }}" data-menot="{{ k.menot | euro }}" data-tulos="{{ k.tulos | euro }}"
+         data-x="{{ k.keskikohta }}" data-huippu="{{ k.huippu_y }}"{% endif %}>
+        <rect class="kaavio__tausta" x="{{ k.alue_x + 3 }}" y="2" width="{{ kaavio.alueen_leveys - 6 }}" height="{{ kaavio.korkeus - 4 }}" rx="8"/>
+        {% for pala in k.palat %}<path class="kaavio__pala kaavio__pala--{{ pala.luokka }}" d="{{ pala.polku }}"/>{% endfor %}
+      </g>
+      {% endfor %}
+      {% for v in kaavio.viivat if v.nolla %}
+      <line class="kaavio__nolla" x1="{{ kaavio.vasen }}" x2="{{ kaavio.oikea_reuna }}" y1="{{ v.y }}" y2="{{ v.y }}"/>
+      {% endfor %}
+      <path class="kaavio__tulos" d="{{ kaavio.tulos_polku }}"/>
+      {% for k in kaavio.kuukaudet if not k.tuleva %}
+      <circle class="kaavio__piste{% if k.tyhja %} kaavio__piste--tyhja{% endif %}" data-kk="{{ k.nro }}" cx="{{ k.keskikohta }}" cy="{{ k.tulos_y }}" r="{{ 2.5 if k.tyhja else 4 }}"/>
+      {% endfor %}
+    </svg>
+    {# Asteikon luvut ja kuukaudet HTML:nä: koko pysyy 13 px:nä, vaikka SVG skaalautuu. #}
+    <div class="kaavio__akseli" aria-hidden="true">
+      {% for v in kaavio.viivat %}<span style="top: {{ kaavio.korkeus_pros(v.y) }}%; width: {{ kaavio.vasen_pros }}%">{{ v.teksti }}</span>{% endfor %}
+    </div>
+    <div class="kaavio__kuukaudet" aria-hidden="true" style="padding-left: {{ kaavio.vasen_pros }}%; padding-right: {{ kaavio.oikea_pros }}%">
+      {% for k in kaavio.kuukaudet %}<span class="kaavio__kk-nimi{% if k.kuluva %} kaavio__kk-nimi--kuluva{% elif k.tuleva %} kaavio__kk-nimi--tuleva{% endif %}">{{ k.nimi }}</span>{% endfor %}
+    </div>
+    <div class="kaavio__vihje" hidden></div>
+  </div>
+  <div id="kuukausi" aria-live="polite">{% if kuukausi %}{% include "_kuukauden_tositteet.html" %}{% endif %}</div>
+  <details class="raportti__erittely">
+    <summary>Näytä luvut taulukkona ›</summary>
+    <table class="erittely raportti__taulukko kaavio__taulukko">
+      <thead><tr><th scope="col">Kuukausi</th><th scope="col">Tulot</th><th scope="col">Menot</th><th scope="col">Tulos</th></tr></thead>
+      <tbody>
+        {% for k in kaavio.kuukaudet if not k.tuleva %}
+        <tr><td>{{ k.pitka_nimi }}</td><td>{{ k.tulot | euro }}</td><td>{{ k.menot | euro }}</td><td>{{ k.tulos | euro }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td>Yhteensä</td><td>{{ yhteenveto.tulot | euro }}</td><td>{{ yhteenveto.menot | euro }}</td><td>{{ (yhteenveto.tulot - yhteenveto.menot) | euro }}</td></tr>
+      </tfoot>
+    </table>
+  </details>
+  {% endif %}
+</figure>

@@ -1,0 +1,17 @@
+{% from "_tositerivi.html" import tositerivi %}
+{% if tositteet %}
+<div class="listaotsikot listarivi--maksu" aria-hidden="true">
+  <span>Päivä</span><span>Maksettu</span><span>Nro</span><span>Vastapuoli</span><span>Laji</span><span></span><span class="listaotsikot__summa">Summa</span><span></span>
+</div>
+<ul class="lista">
+  {% for t in tositteet %}{{ tositerivi(t, maksettu=true) }}{% endfor %}
+</ul>
+<p class="huomautus">{{ tositteet | length }} {{ "tosite" if tositteet | length == 1 else "tositetta" }}{% if kk %},
+  maksettu {{ KUUKAUDET_PITKA[kk[5:7] | int - 1] | lower }}ssa {{ kk[:4] }} (maksupäivän mukaan; mukana myös mitätöidyt ja muut kuin tulot ja menot, joten määrä voi poiketa kaaviosta){% endif %}</p>
+{% elif haku %}
+<p class="tyhja">Haulla ”{{ haku }}”{% if kk %} ja valitulla kuukaudella{% endif %} ei löytynyt tositteita.</p>
+{% elif kk %}
+<p class="tyhja">{{ KUUKAUDET_PITKA[kk[5:7] | int - 1] }}ssa {{ kk[:4] }} ei ole maksettuja tositteita. <a href="/tositteet">Näytä kaikki</a></p>
+{% else %}
+<p class="tyhja">Ei vielä tositteita. <a href="/tositteet/uusi">Kirjaa ensimmäinen tosite</a>.</p>
+{% endif %}

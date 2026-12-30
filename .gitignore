@@ -1,0 +1,44 @@
+# Salaisuudet
+.env
+.env.*
+!.env.esimerkki
+
+# Kirjanpitodata – ei koskaan gitiin
+data/
+Arkisto/
+# Palautuksessa talteen siirretyt ja väliaikaiset (varmuuskopio)
+Arkisto*/
+.Arkisto*/
+vienti*/
+Saapuneet/
+vienti/
+# Omat Excel-raportit repon juuressa (oikeaa dataa)
+/*.xlsx
+
+# Testikuitit ovat oikeita kuitteja
+tests/kuitit/*
+!tests/kuitit/README.md
+# Keksityt demokuitit (scripts/demokuitit.py) saavat olla gitissä
+!tests/kuitit/demo-*
+
+# Referenssikuvat ja kuvakaappaukset
+design/referenssit/*
+!design/referenssit/README.md
+design/kuvakaappaukset/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Mac
+.DS_Store
+
+# Claude Coden henkilökohtaiset asetukset
+.claude/settings.local.json
+
+# PyCharm
+.idea/

@@ -1,0 +1,33 @@
+{% extends "pohja.html" %}
+{% block otsikko %}Tositteet{% endblock %}
+{% macro kuukausinimi(kk) %}{{ KUUKAUDET_PITKA[kk[5:7] | int - 1] }} {{ kk[:4] }}{% endmacro %}
+{% block sisalto %}
+<h1 class="sivuotsikko">Tositteet</h1>
+
+<form class="haku" action="/tositteet" method="get" role="search">
+  <label class="nakymaton" for="haku">Hae tositteita</label>
+  <input id="haku" class="haku__kentta" type="search" name="haku" value="{{ haku }}"
+         placeholder="Hae nimellä, summalla tai numerolla"
+         autocomplete="off"
+         hx-get="/tositteet" hx-trigger="input changed delay:250ms, search"
+         hx-target="#tositelista" hx-include="[name=nayta], [name=kk]" hx-push-url="true">
+  <input type="hidden" name="nayta" value="{{ nayta }}">
+  <label class="haku__kuukausi">
+    <span class="nakymaton">Maksukuukausi</span>
+    <select name="kk" hx-get="/tositteet" hx-trigger="change" hx-target="#tositelista"
+            hx-include="[name=haku], [name=nayta]" hx-push-url="true" onchange="if (!window.htmx) this.form.submit()">
+      <option value="">Kaikki kuukaudet</option>
+      {% for k in kuukaudet %}
+      <option value="{{ k }}" {% if k == kk %}selected{% endif %}>Maksettu {{ kuukausinimi(k) | lower }}</option>
+      {% endfor %}
+    </select>
+  </label>
+</form>
+{% if nayta == "maksamatta" %}
+<p class="suodatin">Näytetään vain maksamattomat. <a href="/tositteet">Näytä kaikki</a></p>
+{% endif %}
+
+<div id="tositelista">
+  {% include "_tositelista.html" %}
+</div>
+{% endblock %}

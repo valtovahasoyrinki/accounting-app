@@ -1,0 +1,2164 @@
+/* Kirjanpito – ulkoasu DESIGN.md:n mukaan. Ei valmiita UI-kirjastoja. */
+
+:root {
+  --pinta: #ffffff;
+  --pinta-2: #f4f5f6;
+  --viiva: #e3e5e8;
+  --teksti: #1c1e21;
+  --teksti-2: #5e6369;
+  --korostus: #0f5e6e;
+  --varoitus: #9a5b00;
+  --virhe: #c2382a;
+  --ok: #1f7a4d;
+  --sininen: #22336b;
+  --sininen-vaalea: #e6e9f2;
+  /* Etusivun kuukausikaavio (Valton päätös 27.10.2026): tulot tunnussinisellä, menot punaisella */
+  --kaavio-tulot: var(--sininen);
+  --kaavio-menot: var(--virhe);
+  /* Johdetut sävyt: tulomerkin tausta, vaarallisen painikkeen ja päätoiminnon hover */
+  --ok-vaalea: #e8f3ed;
+  --virhe-vaalea: #fbeceb;
+  --korostus-tumma: #0b4a57;
+  --varoitus-vaalea: #fbf3e6;
+  --ylapalkki: 104px;
+  /* Ulkoasu A (Valton päätös 27.10.2026): vaalea siniharmaa tausta, sisältö valkoisella kortilla */
+  --tausta: #eef1f8;
+
+  --f-13: 13px;
+  --f-15: 15px;
+  --f-17: 17px;
+  --f-22: 22px;
+  --f-34: 34px;
+
+  --v-4: 4px;
+  --v-8: 8px;
+  --v-12: 12px;
+  --v-16: 16px;
+  --v-24: 24px;
+  --v-32: 32px;
+  --v-48: 48px;
+
+  --pyoristys: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--f-15);
+  line-height: 1.45;
+  color: var(--teksti);
+  background: var(--tausta);
+}
+
+body {
+  margin: 0;
+  background: var(--tausta);
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: var(--korostus);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--korostus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.nakymaton {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ohitus {
+  position: absolute;
+  left: var(--v-8);
+  top: -48px;
+  padding: var(--v-8) var(--v-12);
+  background: var(--pinta);
+  border: 1px solid var(--viiva);
+  border-radius: var(--pyoristys);
+}
+
+.ohitus:focus {
+  top: var(--v-8);
+}
+
+/* --- Yläpalkki: tummansininen liukuväri, V-kuvio ja valkoinen VALTO.fi-sanamerkki --- */
+
+.ylapalkki {
+  height: var(--ylapalkki);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    url("v-kuvio.svg"),
+    linear-gradient(115deg, #17234f 0%, var(--sininen) 45%, #34509f 100%);
+}
+
+.sanamerkki {
+  font-size: var(--f-34);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 25%);
+}
+
+.sanamerkki:hover {
+  text-decoration: none;
+}
+
+.sanamerkki__fi {
+  text-transform: lowercase;
+}
+
+/* --- Kehys ja sivupalkki (Gmail), tekstit tummansinisellä --- */
+
+.kehys {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: calc(100vh - var(--ylapalkki));
+}
+
+.sivupalkki {
+  background: transparent;
+  color: var(--sininen);
+  padding: var(--v-24) var(--v-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-16);
+}
+
+.sivupalkki .uusi-painike {
+  align-self: flex-start;
+  margin-left: var(--v-4);
+  background: var(--pinta);
+  color: var(--sininen);
+  border-color: var(--sininen);
+  font-weight: 600;
+}
+
+.sivupalkki .uusi-painike:hover {
+  background: var(--sininen-vaalea);
+  color: var(--sininen);
+  border-color: var(--sininen);
+}
+
+.valikko {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-4);
+}
+
+.valikko a {
+  display: block;
+  padding: var(--v-8) var(--v-12);
+  border-radius: var(--pyoristys);
+  color: var(--sininen);
+}
+
+.valikko a:hover {
+  background: rgb(255 255 255 / 70%);
+  text-decoration: none;
+}
+
+.valikko a[aria-current="page"] {
+  color: var(--sininen);
+  font-weight: 600;
+  background: var(--pinta);
+  box-shadow: 0 1px 2px rgb(23 35 79 / 8%);
+}
+
+.pikanappaimet {
+  margin: auto 0 0;
+  padding: 0 var(--v-12);
+  font-size: var(--f-13);
+  color: var(--sininen);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-4);
+}
+
+.pikanappaimet dt {
+  font-weight: 600;
+}
+
+kbd {
+  font-family: inherit;
+  font-size: var(--f-13);
+  padding: 0 var(--v-4);
+  border: 1px solid var(--viiva);
+  border-radius: 4px;
+  background: var(--pinta);
+}
+
+.sisalto {
+  padding: var(--v-32) var(--v-48);
+  max-width: 1060px;
+  margin: var(--v-24) var(--v-24) var(--v-24) 0;
+  background: var(--pinta);
+  border-radius: 18px;
+  box-shadow: 0 1px 3px rgb(23 35 79 / 8%);
+}
+
+.sivuotsikko {
+  font-size: var(--f-22);
+  font-weight: 600;
+  margin-bottom: var(--v-24);
+}
+
+.murupolku {
+  margin-bottom: var(--v-16);
+  font-size: var(--f-13);
+}
+
+.huomautus {
+  margin-top: var(--v-8);
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.huomautus a {
+  margin-left: var(--v-8);
+}
+
+/* --- Tunnusluvut (OP: Tulot / Menot) --- */
+
+.tunnusluvut {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--viiva);
+  border-bottom: 1px solid var(--viiva);
+}
+
+.tunnusluku {
+  padding: var(--v-16) var(--v-24) var(--v-16) 0;
+}
+
+/* Ulkoasu A: tunnusluvut tunnussinisellä */
+.tunnusluku__arvo {
+  color: var(--sininen);
+}
+
+.tunnusluku + .tunnusluku {
+  padding-left: var(--v-24);
+  border-left: 1px solid var(--viiva);
+}
+
+.tunnusluku__selite {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.tunnusluku__arvo,
+.iso-summa,
+.loppusumma__arvo {
+  font-size: var(--f-34);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* --- Osiot ja listat (OP + Gmail) --- */
+
+.osio {
+  margin-top: var(--v-32);
+}
+
+.osio__otsikko {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--v-8);
+}
+
+.osio h2,
+.osio__otsikko h2 {
+  font-size: var(--f-17);
+  font-weight: 600;
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--viiva);
+}
+
+.listarivi {
+  display: grid;
+  grid-template-columns: 76px 64px minmax(0, 1fr) minmax(0, 180px) 88px 120px 16px;
+  align-items: center;
+  gap: var(--v-12);
+  min-height: 44px;
+  padding: var(--v-4) var(--v-8);
+  border-bottom: 1px solid var(--viiva);
+  color: var(--teksti);
+}
+
+.listarivi:hover {
+  background: var(--pinta-2);
+  text-decoration: none;
+}
+
+.listarivi__pvm,
+.listarivi__maksettu,
+.listarivi__numero {
+  color: var(--teksti-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.listarivi__numero {
+  font-size: var(--f-13);
+  white-space: nowrap;
+}
+
+.listarivi__nimi {
+  display: flex;
+  gap: var(--v-8);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.listarivi__vastapuoli {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  max-width: 60%;
+}
+
+.listarivi__vastapuoli:only-child {
+  max-width: none;
+}
+
+.listarivi__kuvaus,
+.listarivi__laji {
+  color: var(--teksti-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listarivi__summa .summamerkki {
+  margin-right: calc(-1 * var(--v-8));
+}
+
+.listarivi__summa {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.listarivi__nuoli {
+  color: var(--teksti-2);
+  font-size: var(--f-17);
+}
+
+.listarivi--mitatoity .listarivi__vastapuoli,
+.listarivi--mitatoity .listarivi__summa,
+.yliviivattu {
+  text-decoration: line-through;
+  color: var(--teksti-2);
+}
+
+/* Tulot pienessä vihreässä merkissä (MobilePay) */
+.summamerkki {
+  display: inline-block;
+  padding: 0 var(--v-8);
+  border-radius: 999px;
+  color: var(--ok);
+  background: var(--ok-vaalea);
+  font-weight: 600;
+}
+
+.merkki {
+  font-size: var(--f-13);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.merkki--ok {
+  color: var(--ok);
+}
+
+.merkki--varoitus {
+  color: var(--varoitus);
+}
+
+/* Maksamatta on tila, ei varoitus: harmaa ja lihavoitu */
+.merkki--maksamatta {
+  color: var(--teksti-2);
+}
+
+.merkki--virhe {
+  color: var(--virhe);
+}
+
+.tyhja {
+  padding: var(--v-24) 0;
+  color: var(--teksti-2);
+  border-top: 1px solid var(--viiva);
+}
+
+/* --- Haku (Gmail) --- */
+
+.haku {
+  margin-bottom: var(--v-16);
+}
+
+.haku .haku__kentta {
+  width: 100%;
+  max-width: 560px;
+  height: 44px;
+  padding: 0 var(--v-16);
+  border-radius: 999px;
+  background: var(--pinta-2);
+  border-color: var(--pinta-2);
+}
+
+.haku .haku__kentta:focus {
+  background: var(--pinta);
+  border-color: var(--viiva);
+}
+
+.suodatin {
+  margin-bottom: var(--v-12);
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.haku {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v-12);
+  align-items: center;
+}
+
+.haku .haku__kentta {
+  flex: 1 1 320px;
+}
+
+.haku__kuukausi select {
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 var(--v-16);
+}
+
+/* --- Lomakkeet --- */
+
+input[type="text"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+select {
+  font: inherit;
+  color: var(--teksti);
+  height: 40px;
+  padding: 0 var(--v-12);
+  border: 1px solid var(--viiva);
+  border-radius: var(--pyoristys);
+  background: var(--pinta);
+  width: 100%;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--virhe);
+}
+
+input::placeholder {
+  color: var(--teksti-2);
+  opacity: 0.85;
+}
+
+.numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lomake {
+  max-width: 760px;
+}
+
+.kentta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-4);
+}
+
+.kentta__nimi {
+  font-size: var(--f-13);
+  font-weight: 600;
+  color: var(--teksti);
+  padding: 0;
+}
+
+.valinnainen {
+  font-weight: 400;
+  color: var(--teksti-2);
+}
+
+.kentta__ohje,
+.ohje {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.ohje {
+  margin-top: var(--v-8);
+}
+
+.kentta__virhe {
+  font-size: var(--f-13);
+  color: var(--virhe);
+  margin-top: var(--v-4);
+}
+
+.kentta__virhe.varoitus {
+  color: var(--varoitus);
+}
+
+.ruudukko {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v-16) var(--v-24);
+  margin-top: var(--v-24);
+}
+
+.ruudukko__leveä {
+  grid-column: 1 / -1;
+}
+
+/* Tyyppivalitsin: segmentoitu painikerivi */
+.valitsin {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v-8);
+}
+
+.valitsin legend {
+  float: left;
+  margin-right: var(--v-8);
+}
+
+.valitsin__vaihtoehto {
+  position: relative;
+}
+
+.valitsin__vaihtoehto input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+}
+
+.valitsin__vaihtoehto span {
+  display: inline-block;
+  padding: var(--v-8) var(--v-16);
+  border: 1px solid var(--viiva);
+  border-radius: var(--pyoristys);
+  cursor: pointer;
+}
+
+.valitsin__vaihtoehto input:checked + span {
+  border-color: var(--korostus);
+  color: var(--korostus);
+  font-weight: 600;
+}
+
+.valitsin__vaihtoehto input:focus-visible + span {
+  outline: 2px solid var(--korostus);
+  outline-offset: 2px;
+}
+
+/* Tositteen rivit */
+.tositerivi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px 104px 96px auto;
+  gap: var(--v-12);
+  align-items: end;
+  padding: var(--v-12) 0;
+  border-bottom: 1px solid var(--viiva);
+}
+
+#rivit {
+  margin-top: var(--v-12);
+  border-top: 1px solid var(--viiva);
+}
+
+.tositerivi--virhe {
+  border-left: 3px solid var(--virhe);
+  padding-left: var(--v-12);
+}
+
+.tositerivi__virhe {
+  grid-column: 1 / -1;
+}
+
+/* Kun liiketoiminnan osuus on piilossa (myynti, muu), Poista siirtyy ALV:n viereen. */
+.tositerivi:has(.tositerivi__osuus[hidden]) {
+  grid-template-columns: minmax(0, 1fr) 132px 104px auto;
+}
+
+.tositerivi:has(.tositerivi__alv[hidden]) {
+  grid-template-columns: minmax(0, 1fr) 132px auto;
+}
+
+.kentta--huomautus,
+input.kentta--huomautus {
+  border-left: 3px solid var(--varoitus);
+}
+
+.poista-rivi {
+  font: inherit;
+  font-size: var(--f-13);
+  height: 40px;
+  padding: 0 var(--v-8);
+  border: 0;
+  background: none;
+  color: var(--teksti-2);
+  cursor: pointer;
+  border-radius: var(--pyoristys);
+}
+
+.poista-rivi:hover {
+  color: var(--virhe);
+}
+
+/* Yhteenveto: erittely ja iso summa */
+.yhteenveto {
+  margin-top: var(--v-32);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: var(--v-24) var(--v-32);
+  align-items: start;
+}
+
+.erittely {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.erittely th {
+  font-size: var(--f-13);
+  font-weight: 400;
+  color: var(--teksti-2);
+  text-align: right;
+  padding: var(--v-4) 0 var(--v-4) var(--v-12);
+  border-bottom: 1px solid var(--viiva);
+}
+
+.erittely td {
+  text-align: right;
+  padding: var(--v-8) 0 var(--v-8) var(--v-12);
+  border-bottom: 1px solid var(--viiva);
+  white-space: nowrap;
+}
+
+.erittely th:first-child,
+.erittely td:first-child,
+.erittely .teksti {
+  text-align: left;
+  padding-left: 0;
+}
+
+.erittely tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+.erittely__tyhja {
+  color: var(--teksti-2);
+  text-align: left !important;
+}
+
+.loppusumma {
+  margin-top: var(--v-16);
+}
+
+.loppusumma__selite {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.tarkistussumma {
+  padding-top: var(--v-4);
+}
+
+.tarkistussumma input[aria-invalid="true"],
+.summavaroitus {
+  border-left: 3px solid var(--varoitus);
+}
+
+.summavaroitus {
+  padding-left: var(--v-8);
+}
+
+.kirjattava {
+  margin-top: var(--v-8);
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.valintaruutu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-8);
+  cursor: pointer;
+}
+
+.toiminnot--ylhaalla {
+  margin: 0 0 var(--v-24);
+}
+
+.toiminnot {
+  margin-top: var(--v-32);
+  display: flex;
+  align-items: center;
+  gap: var(--v-16);
+}
+
+/* --- Painikkeet --- */
+
+.painike {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 var(--v-16);
+  border-radius: var(--pyoristys);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+/* Päätoiminto: yksi per näkymä, pyöreäpäinen (MobilePay) */
+.painike--paa {
+  height: 48px;
+  min-width: 200px;
+  padding: 0 var(--v-32);
+  border-radius: 999px;
+  background: var(--korostus);
+  color: #fff;
+  font-weight: 600;
+}
+
+.painike--paa:hover {
+  background: var(--korostus-tumma);
+}
+
+.painike--toissijainen {
+  background: var(--pinta);
+  border-color: var(--viiva);
+  color: var(--teksti);
+}
+
+.painike--toissijainen:hover,
+.painike--toissijainen[aria-current="page"] {
+  border-color: var(--korostus);
+  color: var(--korostus);
+}
+
+.painike--teksti {
+  background: none;
+  color: var(--korostus);
+  padding: 0 var(--v-8);
+}
+
+.osio > .painike--teksti,
+.tositetoiminnot > .painike--teksti {
+  margin-left: calc(-1 * var(--v-8));
+}
+
+.painike--teksti:hover {
+  background: var(--pinta-2);
+}
+
+.painike--vaarallinen {
+  background: var(--pinta);
+  border-color: var(--virhe);
+  color: var(--virhe);
+  font-weight: 600;
+}
+
+.painike--vaarallinen:hover {
+  background: var(--virhe-vaalea);
+}
+
+/* --- Ilmoitukset --- */
+
+.ilmoitus {
+  margin-bottom: var(--v-16);
+  padding: var(--v-8) var(--v-12);
+  border-left: 3px solid var(--ok);
+  color: var(--teksti);
+}
+
+.ilmoitus--virhe {
+  border-left-color: var(--virhe);
+}
+
+.ilmoitus--varoitus {
+  border-left-color: var(--varoitus);
+}
+
+.ilmoitus p + p {
+  margin-top: var(--v-4);
+}
+
+.linkkirivi {
+  margin-bottom: var(--v-16);
+  color: var(--teksti-2);
+}
+
+/* --- Etusivu: vuosivalinta, lisäselitteet, lukitus --- */
+
+.otsikkorivi {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--v-16);
+  margin-bottom: var(--v-24);
+}
+
+.otsikkorivi .sivuotsikko {
+  margin-bottom: 0;
+}
+
+.vuosivalinta {
+  display: flex;
+  gap: var(--v-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.vuosivalinta a {
+  padding: var(--v-4) var(--v-12);
+  border-radius: 999px;
+  color: var(--teksti-2);
+}
+
+.vuosivalinta a[aria-current="page"] {
+  color: var(--sininen);
+  background: var(--sininen-vaalea);
+  font-weight: 600;
+}
+
+.tunnusluku__lisa {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.lukitus__lomake {
+  margin-top: var(--v-16);
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-12);
+  align-items: flex-start;
+}
+
+.lukitus__lomake p {
+  color: var(--teksti-2);
+}
+
+.lukitus__avaus summary {
+  list-style: none;
+}
+
+.lukitus__avaus summary::-webkit-details-marker {
+  display: none;
+}
+
+.toiminnot--tiivis {
+  margin-top: 0;
+  gap: var(--v-8);
+}
+
+/* --- Yksittäinen tosite --- */
+
+.tositeotsikko {
+  margin-bottom: var(--v-24);
+}
+
+.tositeotsikko .sivuotsikko {
+  margin-bottom: var(--v-4);
+}
+
+.tositeotsikko__numero {
+  display: flex;
+  gap: var(--v-12);
+  align-items: baseline;
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--v-4);
+}
+
+.tiedot {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--v-16) var(--v-24);
+  padding: var(--v-16) 0;
+  border-top: 1px solid var(--viiva);
+  border-bottom: 1px solid var(--viiva);
+  margin-bottom: var(--v-24);
+}
+
+.tiedot dt {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.tositetoiminnot {
+  margin-top: var(--v-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-24);
+  align-items: flex-start;
+}
+
+.rivilomake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--v-16);
+}
+
+.rivilomake .kentta__virhe {
+  flex-basis: 100%;
+}
+
+.mitatointi summary {
+  list-style: none;
+}
+
+.mitatointi summary::-webkit-details-marker {
+  display: none;
+}
+
+.mitatointi[open] summary {
+  border-color: var(--virhe);
+  color: var(--virhe);
+}
+
+.mitatointi__lomake {
+  margin-top: var(--v-16);
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-12);
+  align-items: flex-start;
+}
+
+.mitatointi__lomake .kentta {
+  width: 100%;
+}
+
+.mitatointi__lomake p {
+  color: var(--teksti-2);
+}
+
+/* --- Kapeampi näyttö (1024 px) --- */
+
+@media (max-width: 1100px) {
+  .sisalto {
+    padding: var(--v-24) var(--v-32);
+  }
+
+  .listarivi {
+    grid-template-columns: 64px 64px minmax(0, 1fr) minmax(0, 130px) 80px 112px 12px;
+    gap: var(--v-8);
+  }
+}
+
+/* --- Saapuneet (vaihe 2) --- */
+
+.valikko a {
+  display: flex;
+  align-items: center;
+  gap: var(--v-8);
+}
+
+.maaramerkki {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 0 var(--v-8);
+  border-radius: 999px;
+  background: var(--sininen);
+  color: #fff;
+  font-size: var(--f-13);
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.listarivi--saapunut {
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 160px) auto 112px 16px;
+}
+
+/* Hyväksymätön lihavoituna kuten Gmailin lukematon */
+.listarivi--saapunut .listarivi__vastapuoli {
+  font-weight: 600;
+}
+
+.listarivi--lomake {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.listarivi--lomake:hover {
+  background: none;
+}
+
+.kansiopolku {
+  margin-top: var(--v-24);
+  word-break: break-all;
+}
+
+.odottaa {
+  display: flex;
+  align-items: baseline;
+  gap: var(--v-16);
+  padding: var(--v-16) 0;
+  margin-bottom: var(--v-16);
+  border-top: 1px solid var(--viiva);
+  border-bottom: 1px solid var(--viiva);
+  color: var(--teksti);
+}
+
+.odottaa:hover {
+  text-decoration: none;
+  background: var(--pinta-2);
+}
+
+.odottaa__selite {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.odottaa__maara {
+  font-size: var(--f-22);
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.liite {
+  margin-bottom: var(--v-16);
+  display: flex;
+  gap: var(--v-12);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+/* --- Hyväksyntänäkymä: kuva vasemmalla isona, kentät oikealla (DESIGN.md) --- */
+
+.sisalto--hyvaksynta {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.hyvaksynta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  height: calc(100vh - var(--ylapalkki));
+}
+
+.kuitti {
+  margin: 0;
+  background: var(--pinta-2);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--v-8);
+  gap: var(--v-4);
+  container-type: inline-size; /* zoomin leveys suhteessa kuva-alueeseen */
+}
+
+/* Hyväksynnässä kuva saa tilan: sivupalkki piiloon (paneelissa on paluulinkki) */
+.kehys:has(.hyvaksynta) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kehys:has(.hyvaksynta) .sivupalkki {
+  display: none;
+}
+
+.kuitti__zoom {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+}
+
+.kuitti__zoom img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - var(--ylapalkki) - 40px);
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.kuitti--suurennettu {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.kuitti--suurennettu .kuitti__zoom {
+  cursor: zoom-out;
+  max-height: none;
+}
+
+.kuitti--suurennettu .kuitti__zoom img {
+  max-width: none;
+  max-height: none;
+  width: 200cqw;
+}
+
+.kuitti__pdf {
+  width: 100%;
+  flex: 1;
+  border: 0;
+  border-radius: 4px;
+  background: var(--pinta);
+}
+
+.kuitti__nimi {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.paneeli {
+  overflow-y: auto;
+  padding: var(--v-24);
+  border-left: 1px solid var(--viiva);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-16);
+}
+
+.paneeli .ilmoitus {
+  margin-bottom: 0;
+}
+
+.paneeli__selaus {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.paneeli__sijainti {
+  display: flex;
+  gap: var(--v-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.paneeli__lomake {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-16);
+}
+
+.paneeli__pari {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v-12);
+}
+
+.kentta--vastapuoli input {
+  font-size: var(--f-17);
+  font-weight: 600;
+  height: 44px;
+}
+
+/* AI epävarma: varoitusvärinen vasen reunaviiva ja lyhyt selite, ei ponnahdusikkunoita */
+.kentta--epavarma {
+  border-left: 3px solid var(--varoitus);
+  padding-left: var(--v-8);
+}
+
+.kentta__epavarma {
+  font-size: var(--f-13);
+  color: var(--varoitus);
+}
+
+.paneeli__lisaa summary {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+  cursor: pointer;
+  margin-bottom: var(--v-8);
+}
+
+.paneeli__lisaa .kentta {
+  margin-top: var(--v-12);
+}
+
+.paneeli__rivit #rivit {
+  margin-top: var(--v-8);
+}
+
+.paneeli .tositerivi {
+  grid-template-columns: minmax(0, 1fr) 96px 88px auto;
+}
+
+.paneeli .tositerivi__kuvaus {
+  grid-column: 1 / -1;
+}
+
+.paneeli .tositerivi:has(.tositerivi__osuus[hidden]) {
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+}
+
+.paneeli .tositerivi:has(.tositerivi__alv[hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Hyväksy-painike pysyy näkyvissä, vaikka kenttiä vieritetään */
+.paneeli .toiminnot {
+  position: sticky;
+  bottom: calc(-1 * var(--v-24));
+  margin: var(--v-8) calc(-1 * var(--v-24)) 0;
+  padding: var(--v-12) var(--v-24);
+  background: var(--pinta);
+  border-top: 1px solid var(--viiva);
+  z-index: 1;
+}
+
+.toiminnot__selite {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+/* Summa isona ennen vahvistusta (MobilePay) */
+.toiminnot__summa {
+  font-size: var(--f-22);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+}
+
+.paneeli .toiminnot {
+  flex-wrap: wrap;
+  row-gap: var(--v-8);
+}
+
+.paneeli .loppusumma {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.paneeli__rivit .painike--teksti,
+.hylkays summary {
+  padding-inline: 0;
+}
+
+.tositerivi .kentta__nimi {
+  white-space: nowrap;
+}
+
+.toiminnot__oikea {
+  margin-left: auto;
+  color: var(--teksti-2);
+}
+
+.pikaohje {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.hylkays summary {
+  color: var(--teksti-2);
+}
+
+@media (max-width: 1100px) {
+  .hyvaksynta {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+
+  .paneeli .tositerivi {
+    grid-template-columns: minmax(0, 1fr) 84px 72px auto;
+  }
+
+  .listarivi--saapunut .listarivi__kuvaus {
+    display: none;
+  }
+}
+
+/* --- Avoimet myyntilaskut (vaihe 3) --- */
+
+.osio__summa {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.avoin {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto 120px 184px;
+  align-items: center;
+  gap: var(--v-12);
+  min-height: 44px;
+  padding: var(--v-4) var(--v-8);
+  border-bottom: 1px solid var(--viiva);
+}
+
+.avoin .listarivi__nimi {
+  color: var(--teksti);
+}
+
+.avoin .listarivi__vastapuoli {
+  font-weight: 600;
+}
+
+.avoin__maksu {
+  position: relative;
+}
+
+.avoin__linkki {
+  display: flex;
+  align-items: center;
+  gap: var(--v-8);
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--teksti);
+}
+
+.avoin__linkki .listarivi__nuoli {
+  margin-left: auto;
+}
+
+.avoin__maksu summary {
+  list-style: none;
+  width: 100%;
+  height: 32px;
+}
+
+.avoin__maksu summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Avautuva paneeli: varjo sallittu (DESIGN.md: vain avautuvissa elementeissä). */
+.avoin__lomake {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--v-8));
+  z-index: 10;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--v-12);
+  padding: var(--v-16);
+  background: var(--pinta);
+  border: 1px solid var(--viiva);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(28 30 33 / 14%);
+}
+
+@media (max-width: 1100px) {
+  .avoin {
+    grid-template-columns: 64px minmax(0, 1fr) auto 112px 176px;
+    gap: var(--v-8);
+  }
+}
+
+/* --- Lisää tiedosto (Saapuneet) --- */
+
+.otsikkorivi__toiminnot {
+  display: flex;
+  align-items: center;
+  gap: var(--v-12);
+}
+
+.lisaa__painike {
+  cursor: pointer;
+}
+
+.lisaa:focus-within .lisaa__painike {
+  outline: 2px solid var(--korostus);
+  outline-offset: 2px;
+}
+
+.tiedot dd a {
+  white-space: nowrap;
+}
+
+/* --- Kilometripäiväkirja (vaihe 4) --- */
+
+/* Ensimmäinen sarake: ajon kellonajat (päivä on päivän otsikossa) */
+.listarivi--km {
+  grid-template-columns: 96px minmax(0, 1fr) 120px 16px;
+}
+
+.km-lomake__menopaluu {
+  align-self: end;
+  min-height: 40px;
+}
+
+.km-lomake__lisat {
+  margin-top: var(--v-16);
+}
+
+.km-lomake__lisat summary {
+  cursor: pointer;
+  color: var(--korostus);
+  font-weight: 600;
+}
+
+.km-lomake__lisat[open] summary {
+  margin-bottom: var(--v-8);
+}
+
+.km-lomake__lisat .ruudukko {
+  margin-top: var(--v-12);
+}
+
+@media (max-width: 1100px) {
+  .listarivi--km {
+    grid-template-columns: 92px minmax(0, 1fr) 100px 12px;
+  }
+}
+
+input[type="checkbox"] {
+  accent-color: var(--korostus);
+}
+
+.km-lomake + .mitatointi {
+  margin-top: var(--v-32);
+  padding-top: var(--v-24);
+  border-top: 1px solid var(--viiva);
+}
+
+.huomautus + .rivilomake {
+  margin-top: var(--v-16);
+}
+
+.listarivi--km .listarivi__pvm {
+  white-space: nowrap;
+}
+
+.tunnusluvut--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tunnusluvut--4 .tunnusluku__arvo {
+  font-size: var(--f-22);
+}
+
+/* Km-päiväkirjan päivät: otsikkorivillä päivä, ajot ja päivärahavalinta */
+.kmpaivat {
+  list-style: none;
+  padding: 0;
+  margin: var(--v-16) 0 0;
+}
+
+.kmpaiva + .kmpaiva {
+  margin-top: var(--v-16);
+}
+
+.kmpaiva__otsikko {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--v-8) var(--v-16);
+  padding: var(--v-8) 0;
+}
+
+.kmpaiva__pvm {
+  font-size: var(--f-15);
+  font-weight: 600;
+}
+
+.kmpaiva__yhteenveto {
+  color: var(--teksti-2);
+  font-size: var(--f-13);
+  font-variant-numeric: tabular-nums;
+}
+
+.paivaraha-valinta {
+  display: flex;
+  gap: var(--v-8);
+  margin-left: auto;
+}
+
+.paivaraha-valinta__nappi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v-8);
+  min-height: 32px;
+  padding: 0 var(--v-12) 0 var(--v-8);
+  border: 1px solid var(--viiva);
+  border-radius: 999px;
+  background: var(--pinta);
+  color: var(--teksti-2);
+  font: inherit;
+  font-size: var(--f-13);
+  cursor: pointer;
+}
+
+.paivaraha-valinta__nappi:hover {
+  border-color: var(--teksti-2);
+  color: var(--teksti);
+}
+
+.paivaraha-valinta__ruutu {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--teksti-2);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.paivaraha-valinta__nappi[aria-pressed="true"] {
+  border-color: var(--sininen);
+  background: var(--sininen-vaalea);
+  color: var(--sininen);
+  font-weight: 600;
+}
+
+.paivaraha-valinta__nappi[aria-pressed="true"] .paivaraha-valinta__ruutu {
+  border-color: var(--sininen);
+  background: var(--sininen);
+  color: var(--pinta);
+}
+
+/* Päivän selite (päiväraha ilman ajoja) ja päivärahahuomautus */
+.kmpaiva__selite,
+.kmpaiva__huomautus {
+  margin: 0 0 var(--v-8);
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.kmpaiva__huomautus--varoitus {
+  padding: var(--v-8) var(--v-12);
+  border-left: 3px solid var(--varoitus);
+  border-radius: 0 var(--pyoristys) var(--pyoristys) 0;
+  background: var(--varoitus-vaalea);
+  color: var(--teksti);
+}
+
+.kmpaiva__kopioi,
+.km-lisatoiminto {
+  margin-top: var(--v-8);
+  font-size: var(--f-13);
+}
+
+.kmpaiva__kopioi summary,
+.km-lisatoiminto summary {
+  cursor: pointer;
+  color: var(--korostus);
+  font-weight: 600;
+}
+
+.kmpaiva__kopioi summary {
+  font-weight: 400;
+  color: var(--teksti-2);
+}
+
+.kmpaiva__kopioi summary:hover {
+  color: var(--korostus);
+}
+
+.kmpaiva__kopioi .rivilomake,
+.km-lisatoiminto__lomake {
+  margin-top: var(--v-12);
+  font-size: var(--f-15);
+}
+
+.km-lisatoiminto {
+  margin: var(--v-16) 0;
+}
+
+.km-lisatoiminto__laji {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v-8) var(--v-16);
+  align-items: center;
+}
+
+.km-lisatoiminto__laji legend {
+  flex-basis: 100%;
+  padding: 0;
+}
+
+/* --- Raportit (vaihe 5) --- */
+
+.raportti {
+  max-width: 640px;
+}
+
+.raportti__tunnusluvut {
+  margin-top: var(--v-16);
+}
+
+.raportti__taulukko {
+  margin-top: var(--v-8);
+}
+
+.raportti__taulukko td:first-child {
+  white-space: normal;
+}
+
+.raportti__pohja {
+  color: var(--teksti-2);
+}
+
+.raportti__tulos {
+  font-size: var(--f-17);
+}
+
+.raportti__selite {
+  display: block;
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.raportti__linkki {
+  color: var(--teksti);
+}
+
+.raportti__alaotsikko {
+  font-size: var(--f-15);
+  font-weight: 600;
+  margin-top: var(--v-24);
+}
+
+.kausivalinta {
+  flex-wrap: wrap;
+  margin: var(--v-8) 0 var(--v-12) calc(-1 * var(--v-12));
+}
+
+.raportti .huomautus + .ilmoitus,
+.raportti .huomautus + .huomautus {
+  margin-top: var(--v-8);
+}
+
+.raportti__erittely {
+  margin-top: var(--v-16);
+}
+
+.raportti__erittely summary {
+  display: inline-block;
+  list-style: none;
+  cursor: pointer;
+  color: var(--korostus);
+  font-weight: 600;
+}
+
+.raportti__maaraapaiva {
+  color: var(--teksti);
+  font-weight: 600;
+}
+
+.ilmoitus--neutraali {
+  border-left-color: var(--teksti-2);
+}
+
+.raportti__erittely summary::-webkit-details-marker {
+  display: none;
+}
+
+.raportti__ilmoitettu {
+  margin: var(--v-16) 0 var(--v-8);
+  align-items: center;
+}
+
+.ilmoitus .raportti__taulukko {
+  margin: var(--v-8) 0;
+}
+
+.raportti__selite.merkki--varoitus {
+  color: var(--varoitus);
+}
+
+
+/* --- Varmuuskopio (vaihe 7) --- */
+.varmuuskopio__muistutus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v-16);
+  flex-wrap: wrap;
+}
+
+.varmuuskopio__rivi {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--v-16);
+  flex-wrap: wrap;
+}
+
+.varmuuskopio__rivi p {
+  max-width: 560px;
+}
+
+.varmuuskopio code,
+.ilmoitus code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--f-13);
+  color: var(--teksti);
+  overflow-wrap: anywhere;
+}
+
+.varmuuskopio__ohje {
+  margin: var(--v-8) 0 0;
+  padding-left: var(--v-24);
+  color: var(--teksti-2);
+}
+
+.varmuuskopio__ohje li + li {
+  margin-top: var(--v-4);
+}
+
+/* Etusivun kuukausikaavio (_kuukausikaavio.html, app/kaavio.py).
+   Liike vain käyttäjän toiminnosta (hover/fokus), ei sisääntuloanimaatioita. */
+.kaavio {
+  margin: var(--v-32) 0 0;
+}
+
+.kaavio__otsikko {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--v-8) var(--v-24);
+  margin-bottom: var(--v-16);
+}
+
+.kaavio__otsikko h2 {
+  font-size: var(--f-17);
+  font-weight: 600;
+}
+
+.kaavio__selitteet {
+  display: flex;
+  gap: var(--v-16);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.kaavio__selitteet li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kaavio__merkki {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.kaavio__merkki--tulot {
+  background: var(--kaavio-tulot);
+}
+
+.kaavio__merkki--menot {
+  background: var(--kaavio-menot);
+}
+
+.kaavio__merkki-tulos path {
+  stroke: var(--teksti);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.kaavio__merkki-tulos circle {
+  fill: var(--pinta);
+  stroke: var(--teksti);
+  stroke-width: 2;
+}
+
+.kaavio__alue {
+  position: relative;
+}
+
+.kaavio__alue svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.kaavio__viiva {
+  stroke: var(--viiva);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.kaavio__nolla {
+  stroke: #b9bdc3;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+/* Sama korkeus kuin SVG:llä (viewBox 720 × 240), jotta prosenttisijainnit osuvat viivoille */
+.kaavio__akseli {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 720 / 240;
+  pointer-events: none;
+}
+
+.kaavio__akseli span {
+  position: absolute;
+  left: 0;
+  padding-right: var(--v-12);
+  transform: translateY(-50%);
+  text-align: right;
+  font-size: var(--f-13);
+  line-height: 1;
+  color: var(--teksti-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kaavio__kuukaudet {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-top: var(--v-8);
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+  text-align: center;
+}
+
+.kaavio__kk-nimi {
+  justify-self: center;
+  padding: 2px var(--v-8);
+  border-radius: 999px;
+}
+
+.kaavio__kk-nimi--kuluva {
+  background: var(--sininen-vaalea);
+  color: var(--sininen);
+  font-weight: 600;
+}
+
+.kaavio__kk-nimi--tuleva {
+  color: #8a8f96;
+}
+
+.kaavio__tausta {
+  fill: transparent;
+  transition: fill 120ms ease;
+}
+
+.kaavio__kk--aktiivinen .kaavio__tausta {
+  fill: var(--pinta-2);
+}
+
+.kaavio__kk:focus {
+  outline: none;
+}
+
+.kaavio__kk:focus-visible .kaavio__tausta {
+  stroke: var(--korostus);
+  stroke-width: 2;
+}
+
+.kaavio__pala {
+  transition: opacity 120ms ease;
+}
+
+.kaavio__pala--tulot {
+  fill: var(--kaavio-tulot);
+}
+
+.kaavio__pala--menot {
+  fill: var(--kaavio-menot);
+}
+
+/* Kun yksi kuukausi on valittuna, muut haalenevat */
+.kaavio__alue--valittu .kaavio__kk:not(.kaavio__kk--aktiivinen) .kaavio__pala {
+  opacity: 0.35;
+}
+
+.kaavio__tulos {
+  fill: none;
+  stroke: var(--teksti);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.kaavio__piste {
+  fill: var(--pinta);
+  stroke: var(--teksti);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.kaavio__piste--tyhja {
+  stroke-width: 1.5;
+}
+
+.kaavio__piste--aktiivinen {
+  fill: var(--teksti);
+  stroke: var(--pinta);
+  stroke-width: 2.5;
+}
+
+.kaavio__vihje {
+  position: absolute;
+  z-index: 2;
+  min-width: 208px;
+  padding: var(--v-12) var(--v-16);
+  background: var(--pinta);
+  border: 1px solid var(--viiva);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(28 30 33 / 0.12), 0 1px 3px rgb(28 30 33 / 0.08);
+  font-size: var(--f-13);
+  pointer-events: none;
+}
+
+/* Pieni kärki vihjeen alareunassa osoittaa kuukauteen */
+.kaavio__vihje::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: var(--karki, 50%);
+  width: 10px;
+  height: 10px;
+  background: var(--pinta);
+  border-right: 1px solid var(--viiva);
+  border-bottom: 1px solid var(--viiva);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.kaavio__vihje-otsikko {
+  font-size: var(--f-13);
+  font-weight: 600;
+  color: var(--teksti);
+  margin-bottom: var(--v-8);
+}
+
+.kaavio__vihje-rivi {
+  display: flex;
+  align-items: center;
+  gap: var(--v-8);
+  padding: 2px 0;
+  color: var(--teksti-2);
+}
+
+.kaavio__vihje-rivi span:last-child {
+  margin-left: auto;
+  padding-left: var(--v-16);
+  color: var(--teksti);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kaavio__vihje-rivi--tulos {
+  margin-top: var(--v-8);
+  padding-top: var(--v-8);
+  border-top: 1px solid var(--viiva);
+  color: var(--teksti);
+  font-weight: 600;
+}
+
+.kaavio__kk:not(.kaavio__kk--tuleva) {
+  cursor: pointer;
+}
+
+/* Valittu kuukausi (tositteet auki kaavion alla) */
+.kaavio__kk--valittu .kaavio__tausta,
+.kaavio__kk--valittu.kaavio__kk--aktiivinen .kaavio__tausta {
+  fill: var(--sininen-vaalea);
+}
+
+/* Kaaviosta valitun kuukauden tositteet (_kuukauden_tositteet.html) */
+.kuukausi {
+  margin-top: var(--v-16);
+  padding: var(--v-16) var(--v-24) var(--v-8);
+  border: 1px solid var(--viiva);
+  border-radius: 12px;
+}
+
+.kuukausi:focus {
+  outline: none;
+}
+
+.kuukausi__yla {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--v-16);
+}
+
+.kuukausi__yla h3 {
+  font-size: var(--f-17);
+  font-weight: 600;
+}
+
+.kuukausi__luvut {
+  display: flex;
+  gap: var(--v-32);
+  margin: var(--v-16) 0 var(--v-8);
+}
+
+.kuukausi__luvut dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.kuukausi__luvut dd {
+  margin: 0;
+  font-size: var(--f-22);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kuukausi__ryhma {
+  display: flex;
+  align-items: baseline;
+  gap: var(--v-8);
+  margin: var(--v-24) 0 var(--v-8);
+  font-size: var(--f-15);
+  font-weight: 600;
+}
+
+.kuukausi__ryhma span {
+  font-size: var(--f-13);
+  font-weight: 400;
+  color: var(--teksti-2);
+}
+
+.kuukausi .lista {
+  margin-bottom: var(--v-8);
+}
+
+.kuukausi .lista li:last-child .kuukausirivi {
+  border-bottom: 0;
+}
+
+.kuukausirivi {
+  display: grid;
+  grid-template-columns: 56px 56px minmax(0, 1fr) minmax(0, 180px) 132px 16px;
+  align-items: center;
+  gap: var(--v-12);
+  min-height: 44px;
+  padding: var(--v-4) var(--v-8);
+  border-bottom: 1px solid var(--viiva);
+  color: var(--teksti);
+}
+
+.kuukausirivi:hover {
+  background: var(--pinta-2);
+  text-decoration: none;
+}
+
+.kuukausirivi__summa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kuukausirivi__verollinen {
+  font-size: var(--f-13);
+  color: var(--teksti-2);
+}
+
+.kaavio .raportti__erittely {
+  margin: var(--v-16) 0;
+}
+
+.kaavio__taulukko {
+  max-width: 560px;
+}
+
+/* Tositelista: lisäsarake maksupäivälle ja sarakeotsikot. Tiedoston lopussa, jotta nämä
+   voittavat yleisen .listarivi-ruudukon myös kapeammalla näytöllä. */
+.listarivi--maksu {
+  grid-template-columns: 76px 76px 64px minmax(0, 1fr) minmax(0, 160px) 88px 120px 16px;
+}
+
+.listaotsikot {
+  display: grid;
+  gap: var(--v-12);
+  padding: 0 var(--v-8) var(--v-4);
+  color: var(--teksti-2);
+  font-size: var(--f-13);
+}
+
+.listaotsikot__summa {
+  text-align: right;
+}
+
+@media (max-width: 1100px) {
+  /* Laji jää pois, jotta vastapuoli mahtuu */
+  .listarivi--maksu {
+    grid-template-columns: 60px 60px 64px minmax(0, 1fr) 80px 104px 12px;
+    gap: var(--v-8);
+  }
+
+  .listarivi--maksu > :nth-child(5) {
+    display: none;
+  }
+}

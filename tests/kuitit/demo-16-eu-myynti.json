@@ -1,0 +1,22 @@
+{
+  "tyyppi": "myynti",
+  "pvm": "2026-10-23",
+  "vastapuoli": "Testkund AB",
+  "y_tunnus": null,
+  "laskunumero": "1010",
+  "erapaiva": "2026-11-06",
+  "hyvitettava_laskunumero": null,
+  "kuvaus": "Myyntikoulutus",
+  "kululaji_ehdotus": null,
+  "rivit": [
+    {
+      "alv_prosentti": "0",
+      "veroton": "600.00",
+      "alv_euro": "0.00",
+      "verollinen": "600.00"
+    }
+  ],
+  "loppusumma": "600.00",
+  "maksutapa": "lasku",
+  "epavarmat_kentat": []
+}

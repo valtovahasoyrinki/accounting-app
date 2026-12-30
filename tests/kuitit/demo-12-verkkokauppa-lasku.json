@@ -1,0 +1,20 @@
+{
+  "tyyppi": "osto",
+  "pvm": "2026-10-20",
+  "vastapuoli": "Testitekniikka Oy",
+  "y_tunnus": null,
+  "laskunumero": null,
+  "kuvaus": "Hiiri ja kaapeli",
+  "kululaji_ehdotus": "Puhelin ja ohjelmistot",
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "49.16",
+      "alv_euro": "12.54",
+      "verollinen": "61.70"
+    }
+  ],
+  "loppusumma": "61.70",
+  "maksutapa": "lasku",
+  "epavarmat_kentat": []
+}

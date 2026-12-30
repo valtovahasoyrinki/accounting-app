@@ -1,0 +1,22 @@
+{
+  "tyyppi": "myynti",
+  "pvm": "2026-10-21",
+  "vastapuoli": "Asiakas Testi Oy",
+  "y_tunnus": null,
+  "laskunumero": "1007",
+  "kuvaus": "Myyntityö lokakuu",
+  "kululaji_ehdotus": null,
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "1000.00",
+      "alv_euro": "255.00",
+      "verollinen": "1255.00"
+    }
+  ],
+  "loppusumma": "1255.00",
+  "maksutapa": "lasku",
+  "epavarmat_kentat": [],
+  "erapaiva": "2026-11-04",
+  "hyvitettava_laskunumero": null
+}

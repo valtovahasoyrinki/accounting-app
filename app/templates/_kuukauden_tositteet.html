@@ -1,0 +1,52 @@
+{# Kaaviosta valitun kuukauden tositteet. Summat ilman ALV:tä kuten kaaviossa, joten rivit
+   summautuvat kuukauden lukuihin. Verollinen summa pienellä, jos se poikkeaa. #}
+{% set nimi = KUUKAUDET_PITKA[kuukausi.kuukausi - 1] %}
+{% macro rivi(t, summa) %}
+<li>
+  <a class="kuukausirivi" href="/tositteet/{{ t.id }}">
+    <span class="listarivi__pvm" title="Maksupäivä">{{ t.maksupvm | lyhyt_pvm }}</span>
+    <span class="listarivi__numero">{{ t.numero }}</span>
+    <span class="listarivi__nimi">
+      <span class="listarivi__vastapuoli">{{ t.vastapuoli }}</span>
+      {% if t.kuvaus or t.pvm != t.maksupvm %}<span class="listarivi__kuvaus">
+        {%- if t.kuvaus %}{{ t.kuvaus }}{% endif -%}
+        {%- if t.pvm != t.maksupvm %}{% if t.kuvaus %} · {% endif %}päivätty {{ t.pvm | pvm }}{% endif -%}
+      </span>{% endif %}
+    </span>
+    <span class="listarivi__laji">{{ "Hyvityslasku" if t.on_hyvitys else t.kululaji }}</span>
+    <span class="kuukausirivi__summa">
+      {% if t.tyyppi == "myynti" and summa > 0 %}<span class="summamerkki">{{ summa | euro_etumerkki }}</span>
+      {% elif t.tyyppi == "myynti" %}{{ summa | euro }}
+      {% elif summa < 0 %}{{ (-summa) | euro_etumerkki }} <span class="raportti__selite">hyvitys</span>
+      {% else %}{{ (-summa) | euro }}{% endif %}
+      {% if t.summat.verollinen | abs != summa | abs %}<span class="kuukausirivi__verollinen">verollinen {{ t.summat.verollinen | abs | euro }}</span>{% endif %}
+    </span>
+    <span class="listarivi__nuoli" aria-hidden="true">›</span>
+  </a>
+</li>
+{% endmacro %}
+<section class="kuukausi" aria-labelledby="kuukausi-otsikko" tabindex="-1" data-kuukausi="{{ kuukausi.kuukausi }}">
+  <div class="kuukausi__yla">
+    <div>
+      <h3 id="kuukausi-otsikko">{{ nimi }} {{ kuukausi.vuosi }}</h3>
+      <p class="raportti__selite">Maksetut tositteet maksupäivän mukaan. Summat ilman ALV:tä, kuten kaaviossa.
+        <a href="/tositteet?kk={{ kuukausi.vuosi }}-{{ '%02d' % kuukausi.kuukausi }}">Avaa tositelistassa</a></p>
+    </div>
+    <button type="button" class="painike painike--toissijainen" data-sulje-kuukausi>Sulje</button>
+  </div>
+  <dl class="kuukausi__luvut">
+    <div><dt><span class="kaavio__merkki kaavio__merkki--tulot"></span>Tulot</dt><dd>{{ kuukausi.tulot_yhteensa | euro }}</dd></div>
+    <div><dt><span class="kaavio__merkki kaavio__merkki--menot"></span>Menot</dt><dd>{{ kuukausi.menot_yhteensa | euro }}</dd></div>
+    <div><dt>Tulos</dt><dd>{{ kuukausi.tulos | euro }}</dd></div>
+  </dl>
+  {% if not kuukausi.tulot and not kuukausi.menot %}
+  <p class="tyhja">{{ nimi }}ssa ei ole maksettuja tositteita.</p>
+  {% else %}
+  {% for otsikko, rivit in [("Tulot", kuukausi.tulot), ("Menot", kuukausi.menot)] if rivit %}
+  <h4 class="kuukausi__ryhma">{{ otsikko }} <span>{{ rivit | length }} {{ "tosite" if rivit | length == 1 else "tositetta" }}</span></h4>
+  <ul class="lista">
+    {% for t, summa in rivit %}{{ rivi(t, summa) }}{% endfor %}
+  </ul>
+  {% endfor %}
+  {% endif %}
+</section>

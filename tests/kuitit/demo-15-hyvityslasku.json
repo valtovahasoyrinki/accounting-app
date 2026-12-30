@@ -1,0 +1,22 @@
+{
+  "tyyppi": "myynti",
+  "pvm": "2026-10-24",
+  "vastapuoli": "Rakennus Testinen Oy",
+  "y_tunnus": null,
+  "laskunumero": "1009",
+  "erapaiva": "2026-10-24",
+  "hyvitettava_laskunumero": "1008",
+  "kuvaus": "Hyvitys matkakuluista",
+  "kululaji_ehdotus": null,
+  "rivit": [
+    {
+      "alv_prosentti": "25.5",
+      "veroton": "-30.00",
+      "alv_euro": "-7.65",
+      "verollinen": "-37.65"
+    }
+  ],
+  "loppusumma": "-37.65",
+  "maksutapa": "lasku",
+  "epavarmat_kentat": []
+}

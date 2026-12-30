@@ -1,0 +1,31 @@
+<div class="tositerivi{% if rivi.virhe %} tositerivi--virhe{% endif %}">
+  <label class="kentta tositerivi__kuvaus">
+    <span class="kentta__nimi">Selite</span>
+    <input type="text" name="rivi_kuvaus" value="{{ rivi.kuvaus }}" placeholder="esim. Ruuvit tai Provisiot">
+  </label>
+  <label class="kentta tositerivi__summa">
+    <span class="kentta__nimi">Summa sis. ALV</span>
+    <input type="text" name="rivi_summa" value="{{ rivi.summa }}" inputmode="decimal"
+           placeholder="0,00" class="numero" {% if rivi.virhe %}aria-invalid="true"{% endif %}>
+  </label>
+  <label class="kentta tositerivi__alv" data-tyyppi-kentta="osto myynti">
+    <span class="kentta__nimi">ALV</span>
+    {% set kannat_tekstina = alv_kannat | map("string") | list %}
+    <select name="rivi_alv">
+      {% if rivi.alv and rivi.alv not in kannat_tekstina %}
+      <option value="{{ rivi.alv }}" selected>{{ rivi.alv | replace(".", ",") }} % (ei voimassa)</option>
+      {% endif %}
+      {% for kanta in kannat_tekstina %}
+      <option value="{{ kanta }}" {% if rivi.alv == kanta %}selected{% endif %}>{{ kanta | replace(".", ",") }} %</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="kentta tositerivi__osuus" data-tyyppi-kentta="osto">
+    <span class="kentta__nimi">Liiketoim. %</span>
+    <input type="text" name="rivi_osuus" value="{{ rivi.osuus }}" inputmode="numeric" class="numero"
+           title="Kuinka suuri osa ostosta on liiketoimintaa. Esim. puhelin, jota käytät myös yksityisesti.">
+  </label>
+  <button type="button" class="poista-rivi" aria-label="Poista rivi"
+          hx-on:click="poistaRivi(this)">Poista</button>
+  {% if rivi.virhe %}<p class="kentta__virhe tositerivi__virhe">{{ rivi.virhe }}</p>{% endif %}
+</div>

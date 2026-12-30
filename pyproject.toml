@@ -1,0 +1,24 @@
+# Työkalujen asetukset. Sovellusta ei paketoida, tämä on vain ruffille ja pytestille.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = [
+  "luenta: kutsuu Claude API:a ja maksaa. Ajetaan erikseen: pytest -m luenta",
+  "alv_kausi: testi tarkistaa varoituksen jo ilmoitetusta ALV-kaudesta (todellinen tämä päivä)",
+]

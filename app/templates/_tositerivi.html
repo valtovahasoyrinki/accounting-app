@@ -1,0 +1,28 @@
+{# Yksi rivi tositelistassa: päivä, (maksupäivä), numero, vastapuoli, kululaji, tila, summa, nuoli. #}
+{% macro tositerivi(t, maksettu=false) %}
+<li>
+  <a class="listarivi{% if maksettu %} listarivi--maksu{% endif %}{% if t.tila == 'mitätöity' %} listarivi--mitatoity{% endif %}" href="/tositteet/{{ t.id }}">
+    <span class="listarivi__pvm">{{ t.pvm | listapvm }}</span>
+    {% if maksettu %}<span class="listarivi__maksettu">{% if t.maksupvm %}<span class="nakymaton">Maksettu </span>{{ t.maksupvm | listapvm }}{% elif t.tyyppi != "muu" %}–{% endif %}</span>{% endif %}
+    <span class="listarivi__numero">{{ t.numero }}</span>
+    <span class="listarivi__nimi">
+      <span class="listarivi__vastapuoli">{{ t.vastapuoli }}</span>
+      {% if t.kuvaus %}<span class="listarivi__kuvaus">{{ t.kuvaus }}</span>{% endif %}
+    </span>
+    <span class="listarivi__laji">{{ "Hyvityslasku" if t.on_hyvitys else t.kululaji }}</span>
+    <span class="listarivi__tila">
+      {% if t.tila == "mitätöity" %}<span class="merkki merkki--virhe">Mitätöity</span>
+      {% elif t.maksamatta and t.tyyppi != "muu" %}<span class="merkki merkki--maksamatta">Maksamatta</span>
+      {% endif %}
+    </span>
+    <span class="listarivi__summa">
+      {% if t.tyyppi == "myynti" and t.on_hyvitys %}{{ t.summat.verollinen | euro }}
+      {% elif t.tyyppi == "myynti" %}<span class="summamerkki">{{ t.summat.verollinen | euro_etumerkki }}</span>
+      {% elif t.tyyppi == "osto" and t.summat.verollinen < 0 %}{{ (-t.summat.verollinen) | euro_etumerkki }}<span class="raportti__selite">hyvitys</span>
+      {% elif t.tyyppi == "osto" %}{{ (-t.summat.verollinen) | euro }}
+      {% else %}{{ t.summat.verollinen | euro }}{% endif %}
+    </span>
+    <span class="listarivi__nuoli" aria-hidden="true">›</span>
+  </a>
+</li>
+{% endmacro %}
